@@ -1,0 +1,31 @@
+import { afterAll, expect, it, vi } from "vitest";
+const context = vi.hoisted(() => ({ headers: new Headers() }));
+vi.mock("next/headers", () => ({ headers: async () => context.headers }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+import { db } from "@/lib/db";
+import { createConnectionAction, revokeConnectionAction } from "@/app/dashboard/connection-actions";
+import { authenticateConnection, listConnections } from "@/server/services/connection";
+import { cleanupFixtures, getPersonalWorkspaceId, signInTestUser, signUpTestUser } from "./helpers";
+
+afterAll(async () => { await cleanupFixtures(); await db.$disconnect(); });
+it("creates a secret once through a real dashboard session, lists no secret, and revokes", async () => {
+  const user = await signUpTestUser("connection-dashboard");
+  const session = await signInTestUser(user.email, user.password);
+  context.headers = new Headers({ cookie: session.cookieHeader });
+  const scope = { userId: user.id, workspaceId: await getPersonalWorkspaceId(user.id) };
+  const form = new FormData(); form.set("name", "Desktop"); form.set("permission", "read_write");
+  const result = await createConnectionAction(scope.workspaceId, form);
+  expect(result.error).toBeNull(); expect(result.secret).toMatch(/^mhc_/);
+  const connections = await listConnections(scope);
+  expect(JSON.stringify(connections)).not.toContain(result.secret);
+  const id = connections[0]!.id;
+  const outsider = await signUpTestUser("connection-dashboard-outsider");
+  const foreignSession = await signInTestUser(outsider.email, outsider.password);
+  context.headers = new Headers({ cookie: foreignSession.cookieHeader });
+  expect((await createConnectionAction(scope.workspaceId, form)).secret).toBeNull();
+  expect((await revokeConnectionAction(scope.workspaceId, id)).error).not.toBeNull();
+  expect(await authenticateConnection(result.secret!)).toMatchObject({ id });
+  context.headers = new Headers({ cookie: session.cookieHeader });
+  expect(await revokeConnectionAction(scope.workspaceId, id)).toEqual({ error: null });
+  await expect(authenticateConnection(result.secret!)).rejects.toThrow();
+});

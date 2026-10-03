@@ -1,0 +1,18 @@
+project_id = "memory-hub"
+
+[api]
+enabled = true
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+
+[db.pooler]
+enabled = false
