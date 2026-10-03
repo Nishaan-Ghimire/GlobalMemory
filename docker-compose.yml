@@ -1,0 +1,24 @@
+# Local PostgreSQL for Phase 1. Start with pnpm db:up.
+# pnpm db:down stops the service and preserves its named data volume.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: memory-hub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: memory_hub
+    ports:
+      - "5432:5432"
+    volumes:
+      - memory-hub-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d memory_hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  memory-hub-pgdata:
