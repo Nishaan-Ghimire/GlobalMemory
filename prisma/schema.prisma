@@ -1,0 +1,236 @@
+// Memory Hub — Phase 1 schema
+//
+// Auth tables (User, Session, Account, Verification) follow Better Auth's
+// documented Prisma schema. Column names are snake_case; Better Auth maps them
+// automatically, so no per-field mapping config is needed.
+//
+// Domain tables (Workspace, Membership, Project) are ours.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DIRECT_DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Auth (Better Auth)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  sessions   Session[]
+  accounts   Account[]
+  memberships Membership[]
+  workspaces Workspace[] @relation("WorkspaceCreatedBy")
+  connections Connection[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at")
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  ipAddress String? @map("ip_address")
+  userAgent String? @map("user_agent")
+  userId    String  @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Domain
+// ---------------------------------------------------------------------------
+
+enum WorkspaceKind {
+  PERSONAL
+  SHARED
+}
+
+enum MembershipRole {
+  OWNER
+  MEMBER
+}
+
+model Workspace {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  kind      WorkspaceKind @default(PERSONAL)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  createdById String  @map("created_by_id")
+  createdBy   User    @relation("WorkspaceCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  projects     Project[]
+  memories     Memory[]
+  connections  Connection[]
+
+  @@index([createdById])
+  @@map("workspace")
+}
+
+/// The authorization primitive. Every project read/write is scoped through a
+/// membership row, so "which workspaces can this user touch" is one query.
+model Membership {
+  id        String         @id @default(cuid())
+  role      MembershipRole @default(MEMBER)
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("membership")
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  workspaceId String    @map("workspace_id")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  memories    Memory[]
+  connections Connection[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId, status])
+  @@map("project")
+}
+
+enum MemoryType {
+  preference
+  fact
+  decision
+  constraint
+  progress
+}
+
+enum MemoryStatus {
+  proposed
+  confirmed
+  archived
+}
+
+model Memory {
+  id              String       @id @default(cuid())
+  workspaceId     String       @map("workspace_id")
+  projectId       String?      @map("project_id")
+  type            MemoryType
+  content         String
+  tags            String[]     @default([])
+  status          MemoryStatus @default(proposed)
+  sourceClient    String       @map("source_client")
+  sourceReference String?      @map("source_reference")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  version         Int          @default(1)
+  workspace       Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project         Project?     @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  versions        MemoryVersion[]
+
+  @@index([workspaceId, status, updatedAt])
+  @@index([projectId])
+  @@map("memory")
+}
+
+model MemoryVersion {
+  id              String       @id @default(cuid())
+  memoryId        String       @map("memory_id")
+  version         Int
+  projectId       String?      @map("project_id")
+  type            MemoryType
+  content         String
+  tags            String[]
+  status          MemoryStatus
+  sourceClient    String       @map("source_client")
+  sourceReference String?      @map("source_reference")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  memory          Memory       @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+
+  @@unique([memoryId, version])
+  @@map("memory_version")
+}
+
+enum ConnectionPermission {
+  read
+  read_write
+}
+
+model Connection {
+  id          String @id @default(cuid())
+  name        String
+  tokenHash   String @unique @map("token_hash")
+  userId      String @map("user_id")
+  workspaceId String @map("workspace_id")
+  projectId   String? @map("project_id")
+  permission  ConnectionPermission @default(read)
+  createdAt   DateTime @default(now()) @map("created_at")
+  revokedAt   DateTime? @map("revoked_at")
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project     Project? @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+
+  @@index([workspaceId, userId])
+  @@map("connection")
+}
