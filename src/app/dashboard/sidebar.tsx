@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Brand } from "@/components/ui";
+import { WorkspaceNav } from "./workspace-nav";
 
 import { SignOutButton } from "@/app/dashboard/sign-out-button";
 import { listWorkspacesForUser } from "@/server/services/workspace";
@@ -12,12 +14,9 @@ export async function Sidebar({ user }: SidebarProps) {
 
   return (
     <aside className="sidebar">
-      <div>
-        <Link href="/dashboard" className="brand">
-          Memory Hub
-        </Link>
-      </div>
-
+      <Brand />
+      <details>
+      <summary>Menu</summary>
       <nav aria-label="Workspaces">
         <p className="section-label">Workspaces</p>
         <div className="workspace-list">
@@ -29,9 +28,10 @@ export async function Sidebar({ user }: SidebarProps) {
           ))}
         </div>
       </nav>
-
+      <WorkspaceNav />
+      </details>
       <div className="sidebar-footer">
-        <span>{user.email}</span>
+        <div className="account-row"><span className="avatar" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span><span>{user.email}</span></div>
         <SignOutButton />
       </div>
     </aside>

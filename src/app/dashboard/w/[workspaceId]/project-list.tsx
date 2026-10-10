@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -86,25 +87,29 @@ export function ProjectList({
           </li>
         ))}
 
-        {active.length === 0 ? <li>No projects yet.</li> : null}
+
       </ul>
 
+      {active.length === 0 ? <EmptyState title="Good ideas start with a little context" description="Create your first project to collect decisions, preferences, and everything worth remembering." /> : null}
+      <section className="panel" aria-labelledby="new-project-title">
+      <div className="panel-heading"><h2 id="new-project-title">Create a project</h2><span className="badge">{active.length} active</span></div>
       <form
         className="create-form"
         onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; const formData = new FormData(form); run(async () => { const result = await createProjectAction(workspaceId, formData); if (result.ok) form.reset(); return result; }); }}
       >
         <label>
-          New project
-          <input name="name" placeholder="Project name" required maxLength={120} />
+          Project name
+          <input name="name" placeholder="e.g. Website redesign" required maxLength={120} />
         </label>
         <label>
           Description
-          <input name="description" placeholder="Optional" maxLength={2000} />
+          <input name="description" placeholder="What is this project about?" maxLength={2000} />
         </label>
         <button type="submit" disabled={pending}>
-          Create
+          Create project
         </button>
       </form>
+      </section>
 
       {archived.length > 0 ? (
         <>
