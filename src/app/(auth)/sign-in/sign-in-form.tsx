@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+import { PasswordInput } from "@/components/password-input";
 import { authClient } from "@/lib/auth-client";
 
 export function SignInForm() {
@@ -18,26 +19,24 @@ export function SignInForm() {
     setError(null);
     setPending(true);
 
-    const result = await authClient.signIn.email({ email, password });
-
-    if (result.error) {
-      setError(result.error.message ?? "Could not sign in.");
-      setPending(false);
-      return;
-    }
-
-    router.push("/dashboard");
-    router.refresh();
+    try {
+      const result = await authClient.signIn.email({ email, password });
+      if (result.error) { setError(result.error.message ?? "Could not sign in."); return; }
+      router.push("/dashboard");
+      router.refresh();
+    } catch { setError("Could not sign in. Please try again."); }
+    finally { setPending(false); }
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      {error ? <p className="error">{error}</p> : null}
+    <form className="auth-form" onSubmit={onSubmit} aria-busy={pending}>
+      {error ? <p className="error" role="alert">{error}</p> : null}
 
       <label>
         Email
         <input
           type="email"
+          placeholder="you@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
@@ -47,8 +46,8 @@ export function SignInForm() {
 
       <label>
         Password
-        <input
-          type="password"
+        <PasswordInput
+          placeholder="Enter your password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           autoComplete="current-password"
@@ -61,7 +60,7 @@ export function SignInForm() {
       </button>
 
       <p className="alt-action">
-        No account yet? <Link href="/sign-up">Create one</Link>
+        New to Memory Hub? <Link href="/sign-up">Create an account</Link>
       </p>
     </form>
   );

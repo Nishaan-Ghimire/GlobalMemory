@@ -1,0 +1,48 @@
+# Design
+
+## Source of truth
+Active · 2026-10-10. Covers authentication and every workspace screen. Evidence: user-provided sign-in/projects screenshots; live Resonate sign-in and Vela auth references; README.md; src/app/globals.css; auth forms; dashboard sidebar, project list, memory editor, review, connection, transfer and onboarding components. No existing design brief, image assets, Storybook or screenshot baselines were present. The skill's referenced templates/AGENTS.md is unavailable locally.
+
+Work is isolated on design-auth-v1 from committed main (eaca67b), per user direction. The original checkout's Supabase migration is excluded. Main contains UI components but omits their route pages; minimal route composition must be restored against its existing Prisma/Better Auth services.
+
+Three phases: (1) visual foundation and sign-in/sign-up, (2) workspace shell and projects, (3) memories, review, search, connections, transfer, onboarding and verification. Commit each completed page separately.
+
+## Brand
+Memory Hub is calm, precise and quietly helpful. A small interlocking mark represents shared context. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
+
+## Product goals
+Help people retain reusable context across assistants, organize projects, and confidently review suggestions. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. Backend migration, new auth providers and new product features are out of scope.
+
+## Personas and jobs
+Assume individual builders and small teams capturing decisions and preferences, connecting assistants, reviewing proposals and retrieving project context. Desktop is the main editing context; mobile supports browsing and essential actions.
+
+## Information architecture
+Sign-in and sign-up lead to the dashboard. Workspace selection and primary navigation live in a persistent sidebar. Projects, Memories, Review proposals, Search, Connections, Import / export and Getting started remain distinct routes. Project and memory details use clear back links. Each page has an eyebrow, title, short description, primary task and secondary information.
+
+## Design principles
+Whitespace creates hierarchy. Use one strong action per form. Favor honest empty states over fake content. Separate reading from editing with restrained surfaces. Preserve existing domain language, authorization and state transitions.
+
+## Visual language
+Light warm-neutral canvas (#f7f8fa), white surfaces, charcoal text (#202329), muted slate (#626975), fine gray borders (#e4e7ec). Dark primary buttons; restrained indigo accents for selection and focus. Native system sans serif avoids remote font dependencies. Titles 28–34px with tight tracking, body 14–15px, labels 13px. Spacing follows 4/8/12/16/24/32/48/64px. Controls are at least 44px high, 10px radius; panels 16–24px. Subtle shadows only on auth and raised surfaces. Line icons are inline SVG; no stock imagery. Motion is limited to short color/shadow transitions.
+
+## Components
+Single token source: src/app/globals.css. Shared brand mark, page header, empty state and navigation components. Shared auth frame with descriptive heading, visible labels, email/password fields and primary submit. Reuse existing project, memory, connection, proposal and transfer actions. Cards contain meaningful groups rather than every text fragment. Show selected navigation with aria-current.
+
+## Accessibility
+Target WCAG 2.2 AA. Visible keyboard focus, semantic headings and landmarks, skip link, explicit form labels, alert/status messages, accessible password visibility control, descriptive links and native validation. Do not rely on color alone. Respect reduced motion. Preserve password manager autocomplete. Allow long names and memory content to wrap.
+
+## Responsive behavior
+Desktop: 240px sidebar, flexible reading canvas capped around 1100px. Below 900px tighten spacing. Below 720px use a compact header and expandable navigation; forms and columns stack. Auth frame is at most 440px and fits 320px widths. Touch targets remain 44px. No essential interaction depends on hover.
+
+## Interaction states
+Submit shows pending text and disables duplicate actions; errors retain input and permit retry. Empty lists explain what belongs there and offer a next action. Use real data for counts. Preserve conflict handling, confirmation before irreversible memory deletion, credential disclosure and import preview. Network failures use existing recovery messages. No invented offline support.
+
+## Content voice
+Short, concrete and welcoming. Use “memory”, “project”, “workspace”, “proposal” consistently. Explain unfamiliar concepts near the relevant control. Avoid technical implementation details in auth copy and avoid unsupported security claims.
+
+## Implementation constraints
+Next.js 15 App Router, React 19, TypeScript and plain CSS. Preserve committed-main Better Auth/Prisma service contracts. No UI framework or remote font dependency. Server components for data loading; clients only for interaction/navigation. Validate typecheck, lint and build, plus desktop/mobile screenshots and key interactions. Integration tests require an isolated PostgreSQL database; do not use the user's active database for fixtures.
+
+## Open questions
+- [ ] Owner: product. Future brand identity and dark-mode preference; this version intentionally adopts a light theme based on the supplied references.
+- [ ] Owner: maintainer. Coordinate eventual Supabase migration with this branch; its uncommitted changes are intentionally excluded.
