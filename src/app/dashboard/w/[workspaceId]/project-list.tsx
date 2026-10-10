@@ -41,74 +41,150 @@ export function ProjectList({
         const result = await action();
         setError(result.ok ? null : (result.error ?? "Something went wrong."));
         if (result.ok) router.refresh();
-      } catch { setError("Request failed. Your input is still here; try again."); }
+      } catch {
+        setError("Request failed. Your input is still here; try again.");
+      }
     });
   }
 
   return (
     <>
-      {error ? <p className="error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
       {pending ? <p role="status">Saving project changes…</p> : null}
 
       <ul className="project-list">
         {active.map((project) => (
           <li key={project.id}>
             <div>
-              <Link className="project-name" href={`/dashboard/w/${workspaceId}/p/${project.id}`}>{project.name}</Link>
+              <Link
+                className="project-name"
+                href={`/dashboard/w/${workspaceId}/p/${project.id}`}
+              >
+                {project.name}
+              </Link>
               {project.description ? (
                 <p className="project-desc">{project.description}</p>
               ) : null}
             </div>
             <div className="project-actions">
-            <button type="button" className="secondary" disabled={pending} onClick={() => setEditingId(project.id)}>Edit</button>
-            <button
-              type="button"
-              className="secondary"
-              disabled={pending}
-              onClick={() => run(() => archiveProjectAction(project.id))}
-            >
-              Archive
-            </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={pending}
+                onClick={() => setEditingId(project.id)}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={pending}
+                onClick={() => run(() => archiveProjectAction(project.id))}
+              >
+                Archive
+              </button>
             </div>
             {editingId === project.id ? (
-              <form className="edit-form" onSubmit={(event) => { event.preventDefault(); const formData = new FormData(event.currentTarget); run(async () => {
-                const result = await updateProjectAction(project.id, formData);
-                if (result.ok) setEditingId(null);
-                return result;
-              }); }}>
-                <label>Name<input name="name" defaultValue={project.name} required maxLength={120} /></label>
-                <label>Description<input name="description" defaultValue={project.description ?? ""} maxLength={2000} /></label>
+              <form
+                className="edit-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const formData = new FormData(event.currentTarget);
+                  run(async () => {
+                    const result = await updateProjectAction(
+                      project.id,
+                      formData,
+                    );
+                    if (result.ok) setEditingId(null);
+                    return result;
+                  });
+                }}
+              >
+                <label>
+                  Name
+                  <input
+                    name="name"
+                    defaultValue={project.name}
+                    required
+                    maxLength={120}
+                  />
+                </label>
+                <label>
+                  Description
+                  <input
+                    name="description"
+                    defaultValue={project.description ?? ""}
+                    maxLength={2000}
+                  />
+                </label>
                 <div className="project-actions">
-                  <button type="submit" disabled={pending}>Save changes</button>
-                  <button type="button" className="secondary" disabled={pending} onClick={() => setEditingId(null)}>Cancel</button>
+                  <button type="submit" disabled={pending}>
+                    Save changes
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={pending}
+                    onClick={() => setEditingId(null)}
+                  >
+                    Cancel
+                  </button>
                 </div>
               </form>
             ) : null}
           </li>
         ))}
-
-
       </ul>
 
-      {active.length === 0 ? <EmptyState title="Good ideas start with a little context" description="Create your first project to collect decisions, preferences, and everything worth remembering." /> : null}
+      {active.length === 0 ? (
+        <EmptyState
+          title="Good ideas start with a little context"
+          description="Create your first project to collect decisions, preferences, and everything worth remembering."
+        />
+      ) : null}
       <section className="panel" aria-labelledby="new-project-title">
-      <div className="panel-heading"><h2 id="new-project-title">Create a project</h2><span className="badge">{active.length} active</span></div>
-      <form
-        className="create-form"
-        onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; const formData = new FormData(form); run(async () => { const result = await createProjectAction(workspaceId, formData); if (result.ok) form.reset(); return result; }); }}
-      >
-        <label>
-          Project name
-          <input name="name" placeholder="e.g. Website redesign" required maxLength={120} />
-        </label>
-        <label>
-          Description
-          <input name="description" placeholder="What is this project about?" maxLength={2000} />
-        </label>
-        <button type="submit" disabled={pending}>
-          Create project
-        </button>
-      </form>
+        <div className="panel-heading">
+          <h2 id="new-project-title">Create a project</h2>
+          <span className="badge">{active.length} active</span>
+        </div>
+        <form
+          className="create-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const formData = new FormData(form);
+            run(async () => {
+              const result = await createProjectAction(workspaceId, formData);
+              if (result.ok) form.reset();
+              return result;
+            });
+          }}
+        >
+          <label>
+            Project name
+            <input
+              name="name"
+              placeholder="e.g. Website redesign"
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Description
+            <input
+              name="description"
+              placeholder="What is this project about?"
+              maxLength={2000}
+            />
+          </label>
+          <button type="submit" disabled={pending}>
+            Create project
+          </button>
+        </form>
       </section>
 
       {archived.length > 0 ? (

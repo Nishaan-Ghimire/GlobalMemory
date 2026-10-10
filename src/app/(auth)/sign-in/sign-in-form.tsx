@@ -21,16 +21,26 @@ export function SignInForm() {
 
     try {
       const result = await authClient.signIn.email({ email, password });
-      if (result.error) { setError(result.error.message ?? "Could not sign in."); return; }
+      if (result.error) {
+        setError(result.error.message ?? "Could not sign in.");
+        return;
+      }
       router.push("/dashboard");
       router.refresh();
-    } catch { setError("Could not sign in. Please try again."); }
-    finally { setPending(false); }
+    } catch {
+      setError("Could not sign in. Please try again.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <form className="auth-form" onSubmit={onSubmit} aria-busy={pending}>
-      {error ? <p className="error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <label>
         Email

@@ -22,18 +22,35 @@ export function SignUpForm() {
 
     try {
       const result = await authClient.signUp.email({ name, email, password });
-      if (result.error) { setError(result.error.message ?? "Could not create your account."); return; }
+      if (result.error) {
+        setError(result.error.message ?? "Could not create your account.");
+        return;
+      }
       const signInResult = await authClient.signIn.email({ email, password });
-      if (signInResult.error) { setError("Your account was created. Please use the sign-in link below to continue."); return; }
+      if (signInResult.error) {
+        setError(
+          "Your account was created. Please use the sign-in link below to continue.",
+        );
+        return;
+      }
       router.push("/dashboard");
       router.refresh();
-    } catch { setError("Could not complete your request. Try signing in if your account was already created."); }
-    finally { setPending(false); }
+    } catch {
+      setError(
+        "Could not complete your request. Try signing in if your account was already created.",
+      );
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <form className="auth-form" onSubmit={onSubmit} aria-busy={pending}>
-      {error ? <p className="error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <label>
         Name
@@ -69,7 +86,9 @@ export function SignUpForm() {
           minLength={8}
           required
         />
-        <span className="field-hint" id="password-hint">At least 8 characters.</span>
+        <span className="field-hint" id="password-hint">
+          At least 8 characters.
+        </span>
       </label>
 
       <button type="submit" disabled={pending}>
