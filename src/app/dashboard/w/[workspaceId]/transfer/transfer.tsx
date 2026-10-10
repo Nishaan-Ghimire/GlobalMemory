@@ -27,7 +27,7 @@ export function Transfer({ workspaceId, projects }: { workspaceId: string; proje
     finally { setBusy(false); }
   }
   return <>
-    <section><h2>Export JSON</h2><p>Includes current content and metadata, including archived memories. Revision history and credentials require a database backup.</p>
+    <section className="panel"><h2>Export JSON</h2><p>Includes current content and metadata, including archived memories. Revision history and credentials require a database backup.</p>
       <label>Export scope<select value={exportScope} disabled={busy} onChange={(e) => setExportScope(e.target.value)}><option value="">Entire workspace</option><option value="general">Workspace generally</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <button disabled={busy} onClick={async () => {
         setBusy(true); setError(null);
@@ -40,7 +40,7 @@ export function Transfer({ workspaceId, projects }: { workspaceId: string; proje
         } catch (error) { setError(error instanceof Error ? error.message : "Export failed. Try again."); } finally { setBusy(false); }
       }}>{busy ? "Working…" : "Download JSON export"}</button>
     </section>
-    <section><h2>Import with preview</h2><p>Schema version 1 · Up to 500 memories and 1 MiB per request. All records receive new IDs and version 1 in this workspace and the destination below. File ownership/project IDs never grant access.</p>
+    <section className="panel"><h2>Import with preview</h2><p>Schema version 1 · Up to 500 memories and 1 MiB per request. All records receive new IDs and version 1 in this workspace and the destination below. File ownership/project IDs never grant access.</p>
       <label>JSON file<input type="file" accept=".json,application/json" disabled={busy} onChange={async (e) => {
         invalidate(); const file = e.target.files?.[0]; if (!file) return;
         if (file.size > 1024 * 1024) { setError("File exceeds 1 MiB. Split it into smaller files."); return; }
@@ -53,6 +53,6 @@ export function Transfer({ workspaceId, projects }: { workspaceId: string; proje
       <button disabled={busy || !text.trim()} onClick={() => importRequest("preview")}>{busy ? "Working…" : "Preview import"}</button>
       {preview && <><h3>Preview: {preview.createCount} create · {preview.skipCount} skip</h3><ol className="memory-history">{preview.items.map((item) => <li key={item.index}><p>{item.action} · {item.type} · {item.status}{item.duplicateOf ? " · duplicate" : ""}</p><p className="memory-content">{item.content}</p></li>)}</ol><button disabled={busy || !preview.createCount} onClick={() => importRequest("apply")}>Apply reviewed import</button>{!preview.createCount && <p>Nothing to import with this policy.</p>}</>}
     </section>
-    {busy && <p role="status">Processing…</p>}{error && <p role="alert" className="error">{error}</p>}{notice && <p role="status">{notice}</p>}
+    {busy && <p role="status">Processing…</p>}{error && <p role="alert" className="error">{error}</p>}{notice && <p role="status" className="success">{notice}</p>}
   </>;
 }
