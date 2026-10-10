@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,7 +17,7 @@ export function ReviewQueue({ workspaceId, memories }: { workspaceId: string; me
     } catch { setFailure({ id: row.id, message: "Request failed. Try again.", conflict: false }); }
     finally { setBusy(null); }
   }
-  return <>{!memories.length && <p>No proposals to review. Assistant-saved memories will appear here.</p>}
+  return <>{!memories.length && <EmptyState title="You’re all caught up" description="New suggestions from your assistants will appear here. Confirm the useful ones to add them to your shared context."/>}
     <ul className="memory-history">{memories.map((m) => <li key={m.id}><h2>{m.type} · proposed</h2><p className="memory-content">{m.content}</p>
       <p>Scope: {m.projectName} · Source: {m.sourceClient}{m.sourceReference ? " · " + m.sourceReference : ""}</p><p>Version {m.version} · Updated <time dateTime={m.updatedAt}>{m.updatedAt}</time></p>
       <div className="project-actions"><button disabled={!!busy || (failure?.id === m.id && failure.conflict)} onClick={() => run(m, "confirm")}>{busy === m.id ? "Working…" : "Confirm proposal"}</button>
