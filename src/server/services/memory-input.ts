@@ -12,7 +12,7 @@ const fields = {
 };
 export const createMemorySchema = z.object({
   ...fields,
-  sourceClient: z.string().trim().min(1).max(120).default("assistant"),
+  sourceClient: z.string().trim().min(1).max(160).default("assistant"),
   sourceReference: z.string().trim().max(2000).nullable().optional(),
 }).strict();
 export const versionSchema = z.object({ expectedVersion: z.number().int().positive() }).strict();

@@ -24,3 +24,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Local package cache and development stderr logs
+.pnpm-store/
+.dev*.err

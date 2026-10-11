@@ -5,39 +5,45 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { PasswordInput } from "@/components/password-input";
-import { authClient } from "@/lib/auth-client";
+import { createClient } from "@/utils/supabase/client";
 
 export function SignUpForm() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setMessage(null);
     setPending(true);
 
     try {
-      const result = await authClient.signUp.email({ name, email, password });
-      if (result.error) {
-        setError(result.error.message ?? "Could not create your account.");
+      const { data, error } = await createClient().auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) {
+        setError(error.message);
         return;
       }
-      const signInResult = await authClient.signIn.email({ email, password });
-      if (signInResult.error) {
-        setError(
-          "Your account was created. Please use the sign-in link below to continue.",
-        );
-        return;
+      if (data.session) {
+        router.push("/dashboard");
+        router.refresh();
+      } else {
+        setMessage("Check your email to confirm your account before signing in.");
       }
-      router.push("/dashboard");
-      router.refresh();
     } catch {
       setError(
-        "Could not complete your request. Try signing in if your account was already created.",
+        "Could not create your account. Please try again.",
       );
     } finally {
       setPending(false);
@@ -51,6 +57,8 @@ export function SignUpForm() {
           {error}
         </p>
       ) : null}
+
+      {message ? <p className="success" role="status">{message}</p> : null}
 
       <label>
         Name

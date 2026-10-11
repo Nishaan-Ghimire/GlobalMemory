@@ -28,7 +28,7 @@ describe("env loading", () => {
       rmSync(directory, { recursive: true, force: true });
     }
   });
-  it("populates DIRECT_DATABASE_URL from .env before Prisma constructs", () => {
+  it("populates DATABASE_URL from .env before Prisma constructs", () => {
     loadEnv();
 
     expect(process.env.DIRECT_DATABASE_URL).toBeTruthy();

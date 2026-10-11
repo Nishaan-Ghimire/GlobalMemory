@@ -28,7 +28,7 @@ export default async function ReviewPage({
         workspaceId={workspaceId}
         memories={memories.map((memory) => ({
           ...memory,
-          updatedAt: memory.updatedAt.toISOString(),
+          updatedAt: memory.updatedAt,
           projectName:
             projects.find((p) => p.id === memory.projectId)?.name ??
             "Workspace-wide",

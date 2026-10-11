@@ -55,8 +55,8 @@ export default async function MemoryPage({
                 <span className="badge" data-status={version.status}>
                   {version.status}
                 </span>
-                <time dateTime={version.createdAt.toISOString()}>
-                  {version.createdAt.toLocaleString("en-US", {
+                <time dateTime={version.createdAt}>
+                  {new Date(version.createdAt).toLocaleString("en-US", {
                     timeZone: "UTC",
                   })}{" "}
                   UTC

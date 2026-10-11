@@ -8,11 +8,13 @@ export default async function SearchPage({
   searchParams,
 }: {
   params: Promise<{ workspaceId: string }>;
-  searchParams: Promise<{ query?: string; projectId?: string }>;
+  searchParams: Promise<{ query?: string | string[]; projectId?: string | string[] }>;
 }) {
   const { workspaceId } = await params;
   const { scope } = await loadWorkspace(workspaceId);
-  const { query = "", projectId } = await searchParams;
+  const parameters = await searchParams;
+  const query = typeof parameters.query === "string" ? parameters.query : "";
+  const projectId = typeof parameters.projectId === "string" ? parameters.projectId || undefined : undefined;
   const projects = await listProjects(scope);
   const options = { ...scope, query, ...(projectId ? { projectId } : {}) };
   const [result, context] = query

@@ -30,16 +30,21 @@
     }
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    ".next-dev-3100/types/**/*.ts",
-    ".next-dev-3200/types/**/*.ts",
+    ".next-dev-3000/types/**/*.ts",
+    ".next-dev-3002/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
+    "next.config.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/**/*.ts",
+    "vitest.config.ts",
     ".next-dev-3001/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "src/generated"
+    "src/generated",
+    "legacy",
+    ".next-dev-*"
   ]
 }

@@ -1,0 +1,119 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import type { cookies } from "next/headers";
+import type { CookieOptions } from "@supabase/ssr";
+
+const mocks = vi.hoisted(() => ({
+  server: vi.fn(),
+  browser: vi.fn(),
+  claims: vi.fn(),
+}));
+
+vi.mock("@supabase/ssr", () => ({
+  createServerClient: mocks.server,
+  createBrowserClient: mocks.browser,
+}));
+
+import { createClient as createBrowserClient } from "@/utils/supabase/client";
+import { createClient as createServerClient } from "@/utils/supabase/server";
+import { updateSession } from "@/utils/supabase/middleware";
+import { middleware, config } from "@/middleware";
+
+type CookieAdapter = {
+  getAll: () => { name: string; value: string }[];
+  setAll: (values: { name: string; value: string; options: CookieOptions }[]) => void;
+};
+
+function adapter(): CookieAdapter {
+  return mocks.server.mock.calls.at(-1)![2].cookies as CookieAdapter;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
+  mocks.server.mockReturnValue({ auth: { getClaims: mocks.claims } });
+  mocks.browser.mockReturnValue({ browser: true });
+  mocks.claims.mockResolvedValue({ data: null, error: null });
+});
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("Supabase client helpers", () => {
+  it("creates a browser client using only the public configuration", () => {
+    expect(createBrowserClient()).toEqual({ browser: true });
+    expect(mocks.browser).toHaveBeenCalledWith(
+      "https://example.supabase.co", "sb_publishable_test",
+    );
+  });
+
+  it("reports missing configuration without leaking credentials", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(createBrowserClient).toThrow("Set NEXT_PUBLIC_SUPABASE_URL");
+    expect(mocks.browser).not.toHaveBeenCalled();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "");
+    expect(createBrowserClient).toThrow("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+  });
+
+  it("reads and writes server cookies, preserving options", () => {
+    const store = { getAll: vi.fn(() => [{ name: "old", value: "token" }]), set: vi.fn() };
+    createServerClient(store as unknown as Awaited<ReturnType<typeof cookies>>);
+    expect(adapter().getAll()).toEqual([{ name: "old", value: "token" }]);
+    adapter().setAll([{ name: "new", value: "token", options: { httpOnly: true, path: "/" } }]);
+    expect(store.set).toHaveBeenCalledWith("new", "token", { httpOnly: true, path: "/" });
+  });
+
+  it("supports read-only Server Component cookie stores", () => {
+    const store = { getAll: () => [], set: () => { throw new Error("read-only cookies"); } };
+    createServerClient(store as unknown as Awaited<ReturnType<typeof cookies>>);
+    expect(() => adapter().setAll([{ name: "session", value: "token", options: {} }])).not.toThrow();
+  });
+});
+
+describe("Supabase session middleware", () => {
+  it("wires the Next.js entry point and excludes static assets", async () => {
+    await middleware(new NextRequest("https://app.example.com/dashboard"));
+    expect(mocks.claims).toHaveBeenCalledOnce();
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    expect(matcher.test("/dashboard")).toBe(true);
+    expect(matcher.test("/api/workspaces/example/transfer")).toBe(true);
+    expect(matcher.test("/_next/static/chunk.js")).toBe(false);
+    expect(matcher.test("/_next/image")).toBe(false);
+    expect(matcher.test("/logo.png")).toBe(false);
+  });
+
+  it("verifies claims and returns an unchanged response without cookie writes", async () => {
+    const request = new NextRequest("https://app.example.com/dashboard", {
+      headers: { cookie: "existing=token", "x-test": "keep" },
+    });
+    const response = await updateSession(request);
+    expect(mocks.claims).toHaveBeenCalledOnce();
+    expect(adapter().getAll()).toEqual([{ name: "existing", value: "token" }]);
+    expect(response.cookies.getAll()).toEqual([]);
+    expect(response.headers.get("x-middleware-request-x-test")).toBe("keep");
+  });
+
+  it("propagates refreshed cookies to downstream requests and the browser, never shared caches", async () => {
+    const request = new NextRequest("https://app.example.com/dashboard");
+    mocks.claims.mockImplementationOnce(async () => {
+      adapter().setAll([{ name: "session", value: "refreshed", options: { path: "/", httpOnly: true } }]);
+      adapter().setAll([{ name: "verifier", value: "", options: { path: "/", maxAge: 0 } }]);
+      return { data: null, error: null };
+    });
+    const response = await updateSession(request);
+    expect(request.cookies.get("session")?.value).toBe("refreshed");
+    expect(response.cookies.get("session")).toMatchObject({ value: "refreshed", httpOnly: true });
+    expect(response.cookies.get("verifier")).toMatchObject({ value: "", maxAge: 0 });
+    expect(response.headers.get("x-middleware-request-cookie")).toContain("session=refreshed");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("pragma")).toBe("no-cache");
+    expect(response.headers.get("expires")).toBe("0");
+  });
+
+  it("does not hide unexpected auth failures", async () => {
+    mocks.claims.mockRejectedValueOnce(new Error("auth unavailable"));
+    await expect(updateSession(new NextRequest("https://app.example.com/")))
+      .rejects.toThrow("auth unavailable");
+  });
+});

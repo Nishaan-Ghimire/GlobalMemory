@@ -26,8 +26,8 @@ export default async function ConnectionsPage({
         projects={projects}
         connections={connections.map((c) => ({
           ...c,
-          createdAt: c.createdAt.toISOString(),
-          revokedAt: c.revokedAt?.toISOString() ?? null,
+          createdAt: c.createdAt,
+          revokedAt: c.revokedAt,
         }))}
       />
     </>

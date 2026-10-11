@@ -1,6 +1,6 @@
 # Design auth v1 — review notes
 
-The redesign was implemented on `design-auth-v1` in an isolated worktree from committed `main` (`eaca67b`). The original checkout and its uncommitted Supabase migration were not included. `DESIGN.md` is the design contract.
+The initial redesign was implemented on `design-auth-v1` in an isolated worktree from committed `main` (`eaca67b`). The original checkout and its uncommitted Supabase migration were not included. `DESIGN.md` is the design contract. The subsequent local consolidation integrates that migration; see [consolidation notes](git-consolidation.md). The sections below record the original visual review.
 
 ## Three phases
 
@@ -18,7 +18,7 @@ The visual direction takes inspiration from [Resonate](https://resonatecreate.co
 - Temporary, synthetic local fixtures exercised the real project, memory, navigation, connection and transfer components. Desktop and mobile layouts were inspected; 390px memory view had no horizontal overflow. The mobile menu’s collapsed and expanded states were inspected; the component also resets on route changes. Invalid JSON import shows an error and preserves input. No production accounts or data were used. The fixture route was removed before commit.
 - No live authenticated database workflow is claimed.
 
-## Existing main-branch blockers
+## Historical main-branch blockers (resolved by local consolidation)
 
 A pristine export of `main` reproduced the same 20 TypeScript diagnostics as this branch after the redesign fixes. Missing files include `src/server/http/limits.ts` and API handlers for assistant, projects, memories, retrieval and context. `next build` fails on the missing HTTP limits module. Committed main also lacks the auth API handler; this UI-only branch does not restore the backend routes.
 
@@ -26,4 +26,4 @@ Main omitted the dashboard/auth page files despite retaining their components. T
 
 Two existing environment tests fail without the local `.env` they expect. The isolated checkout deliberately does not copy credentials. Docker was unavailable, so database integration tests could not run. The new workspace-access tests do not require a database.
 
-**Merge readiness:** complete the intended backend baseline (or reconcile the Supabase migration), then rerun full typecheck, build and authenticated integration flows before merging. This PR is suitable for visual/code review now and remains a draft until those inherited blockers are resolved.
+**Current local status:** the Supabase migration restores the missing backend files. TypeScript, lint, and all 37 isolated tests pass after reconciliation. Hosted authenticated flows have not been exercised. These consolidation changes have not been pushed, so the remote draft PR does not yet include them.

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { PasswordInput } from "@/components/password-input";
-import { authClient } from "@/lib/auth-client";
+import { createClient } from "@/utils/supabase/client";
 
 export function SignInForm() {
   const router = useRouter();
@@ -20,9 +20,9 @@ export function SignInForm() {
     setPending(true);
 
     try {
-      const result = await authClient.signIn.email({ email, password });
-      if (result.error) {
-        setError(result.error.message ?? "Could not sign in.");
+      const { error } = await createClient().auth.signInWithPassword({ email, password });
+      if (error) {
+        setError(error.message);
         return;
       }
       router.push("/dashboard");

@@ -4,7 +4,7 @@
 
 Active · 2026-10-10. Covers authentication and every workspace screen. Evidence: user-provided sign-in/projects screenshots; live Resonate sign-in and Vela auth references; README.md; src/app/globals.css; auth forms; dashboard sidebar, project list, memory editor, review, connection, transfer and onboarding components. No existing design brief, image assets, Storybook or screenshot baselines were present. The skill's referenced templates/AGENTS.md is unavailable locally.
 
-Work is isolated on design-auth-v1 from committed main (eaca67b), per user direction. The original checkout's Supabase migration is excluded. Main contains UI components but omits their route pages; minimal route composition must be restored against its existing Prisma/Better Auth services.
+The redesign began on design-auth-v1 from committed main (eaca67b). Following the requested consolidation, this branch now includes the Supabase migration in the single working directory at /Users/nishanghimire/Desktop/global_memory. The original design commits are retained; prior Prisma/Better Auth code is archived under legacy/. See docs/git-consolidation.md.
 
 Three phases: (1) visual foundation and sign-in/sign-up, (2) workspace shell and projects, (3) memories, review, search, connections, transfer, onboarding and verification. Commit each completed page separately.
 
@@ -14,7 +14,7 @@ Memory Hub is calm, precise and quietly helpful. A small interlocking mark repre
 
 ## Product goals
 
-Help people retain reusable context across assistants, organize projects, and confidently review suggestions. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. Backend migration, new auth providers and new product features are out of scope.
+Help people retain reusable context across assistants, organize projects, and confidently review suggestions. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. New auth providers and new product features are out of scope. The existing Supabase migration is integrated while preserving the redesigned interface.
 
 ## Personas and jobs
 
@@ -54,9 +54,9 @@ Short, concrete and welcoming. Use “memory”, “project”, “workspace”,
 
 ## Implementation constraints
 
-Next.js 15 App Router, React 19, TypeScript and plain CSS. Preserve committed-main Better Auth/Prisma service contracts. No UI framework or remote font dependency. Server components for data loading; clients only for interaction/navigation. Validate typecheck, lint and build, plus desktop/mobile screenshots and key interactions. Integration tests require an isolated PostgreSQL database; do not use the user's active database for fixtures.
+Next.js 15 App Router, React 19, TypeScript and plain CSS. Use Supabase Auth and the migrated service contracts, including string timestamps and server-side workspace membership checks. No UI framework or remote font dependency. Server components for data loading; clients only for interaction/navigation. Validate typecheck, lint and build, plus desktop/mobile screenshots and key interactions. Database tests use isolated PGlite fixtures; do not use the user's active database for fixtures.
 
 ## Open questions
 
 - [ ] Owner: product. Future brand identity and dark-mode preference; this version intentionally adopts a light theme based on the supplied references.
-- [ ] Owner: maintainer. Coordinate eventual Supabase migration with this branch; its uncommitted changes are intentionally excluded.
+- [x] Supabase migration reconciled locally with this branch; both recovery stashes remain available.

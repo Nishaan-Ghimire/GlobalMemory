@@ -1,15 +1,20 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-
-import { auth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 
 /**
  * The authenticated user, or null. This is the only place server components and
  * actions learn who the caller is.
  */
 export async function getCurrentUser() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  return session?.user ?? null;
+  const supabase = await getDb();
+  // getUser validates the JWT with Supabase Auth; never trust getSession().user.
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  return {
+    id: data.user.id,
+    email: data.user.email ?? "",
+    name: typeof data.user.user_metadata?.name === "string" ? data.user.user_metadata.name : data.user.email?.split("@")[0] ?? "Member",
+  };
 }
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Memory } from "@prisma/client";
+import type { Memory } from "@/lib/types";
 import { createMemoryAction, editMemoryAction, changeMemoryStatusAction } from "@/app/dashboard/memory-actions";
 
 const types = ["preference", "fact", "decision", "constraint", "progress"];

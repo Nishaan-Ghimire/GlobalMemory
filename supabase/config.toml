@@ -2,10 +2,11 @@ project_id = "memory-hub"
 
 [api]
 enabled = true
+schemas = ["public"]
 
 [db]
 port = 54322
-major_version = 15
+major_version = 17
 
 [studio]
 enabled = true
@@ -13,6 +14,13 @@ port = 54323
 
 [auth]
 enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3000/auth/confirm"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
 
 [db.pooler]
 enabled = false
