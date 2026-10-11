@@ -4,8 +4,9 @@ node_modules/
 out/
 build/
 dist/
-
+.dev*
 .env
+.pnpm-store/
 .env.local
 .env*.local
 .mcp.env
