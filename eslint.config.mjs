@@ -14,6 +14,8 @@ const config = [
       ".next/**",
       ".next-dev-*/**",
       "node_modules/**",
+      ".pnpm-store/**",
+      "legacy/**",
       "supabase/**",
       "prisma/generated/**",
       "next-env.d.ts",

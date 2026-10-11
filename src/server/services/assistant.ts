@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { ForbiddenError, NotFoundError, ValidationError } from "@/server/errors";
-import { authenticateConnection } from "./connection";
-import { createMemory, getMemory, updateMemory } from "./memory";
+import { NotFoundError } from "@/server/errors";
+import { CredentialError } from "./connection";
+import { createClient } from "@supabase/supabase-js";
+import { getSupabaseConfig } from "@/utils/supabase/config";
+import { dbResult } from "@/lib/db";
+import { buildContext, type RetrievedMemory } from "./retrieval";
 import { memoryTypes, validateMemoryInput } from "./memory-input";
-import { get_context, retrieveMemories } from "./retrieval";
 
 const projectId = z.string().min(1).nullable().optional();
 const type = z.enum(memoryTypes);
@@ -25,43 +27,16 @@ export const assistantTools = Object.keys(schemas);
 
 /** Identity/scope/provenance come exclusively from the verified credential. */
 export async function executeAssistantTool(secret: string, tool: string, raw: unknown) {
-  const connection = await authenticateConnection(secret);
+  if (!/^mhc_[A-Za-z0-9_-]{43}$/.test(secret)) throw new CredentialError();
   if (!Object.hasOwn(schemas, tool)) throw new NotFoundError("Tool");
-  const name = tool as AssistantTool;
-  const input = validateMemoryInput(schemas[name], raw);
-  const scope = { userId: connection.userId, workspaceId: connection.workspaceId };
-  const write = ["save_memory", "update_memory", "archive_memory"].includes(name);
-  if (write && connection.permission !== "read_write") throw new ForbiddenError("This connection is read-only");
-  const sourceClient = `connection:${connection.id}:${connection.name}`;
-  const scopedProject = (requested: string | null | undefined, writing: boolean) => {
-    if (!connection.projectId) return requested;
-    if (requested !== undefined && requested !== connection.projectId) throw new ForbiddenError("Project is outside this connection");
-    // Restricted writes cannot modify general memories shared by other projects.
-    if (writing && requested === null) throw new ForbiddenError();
-    return connection.projectId;
-  };
-  if (name === "search_memory") {
-    const data = schemas.search_memory.parse(input);
-    return retrieveMemories({ ...scope, ...data, projectId: scopedProject(data.projectId, false) ?? undefined });
+  const input = validateMemoryInput(schemas[tool as AssistantTool], raw);
+  const { url, key } = getSupabaseConfig();
+  const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const result = await db.rpc("assistant_tool", { p_secret: secret, p_tool: tool === "get_context" ? "search_memory" : tool, p_input: tool === "get_context" ? { ...input, limit: 50 } : input });
+  if (result.error?.code === "PT401") throw new CredentialError();
+  if (tool === "get_context") {
+    const data = dbResult<{ memories: RetrievedMemory[]; status: string; reason?: string; totalMatches: number; omittedCount: number }>(result);
+    return buildContext(data, Math.min((input as { maxCharacters?: number }).maxCharacters ?? 8000, 20000));
   }
-  if (name === "get_context") {
-    const data = schemas.get_context.parse(input);
-    return get_context({ ...scope, ...data, projectId: scopedProject(data.projectId, false) ?? undefined });
-  }
-  if (name === "save_memory") {
-    const data = schemas.save_memory.parse(input);
-    return createMemory({ ...scope, origin: "assistant", input: { ...data, projectId: scopedProject(data.projectId, true), sourceClient, status: "proposed" } });
-  }
-  const memoryId = schemas.get_memory.parse({ memoryId: (input as { memoryId: string }).memoryId }).memoryId;
-  const memory = await getMemory({ ...scope, memoryId });
-  if (connection.projectId && memory.projectId !== connection.projectId && (write || memory.projectId !== null)) throw new NotFoundError("Memory");
-  if (name === "get_memory") return memory;
-  if (name === "archive_memory") {
-    const data = schemas.archive_memory.parse(input);
-    return updateMemory({ ...scope, memoryId, actorSourceClient: sourceClient, input: { expectedVersion: data.expectedVersion, status: "archived" } });
-  }
-  const { memoryId: ignored, ...data } = schemas.update_memory.parse(input);
-  void ignored;
-  if (!Object.keys(data).some((key) => key !== "expectedVersion")) throw new ValidationError("Provide a field to update");
-  return updateMemory({ ...scope, memoryId, actorSourceClient: sourceClient, input: { ...data, projectId: scopedProject(data.projectId, true), status: "proposed" } });
+  return dbResult(result);
 }

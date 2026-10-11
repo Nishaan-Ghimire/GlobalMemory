@@ -4,43 +4,61 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import { authClient } from "@/lib/auth-client";
+import { PasswordInput } from "@/components/password-input";
+import { createClient } from "@/utils/supabase/client";
 
 export function SignUpForm() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setMessage(null);
     setPending(true);
 
-    const result = await authClient.signUp.email({ name, email, password });
-    if (result.error) {
-      setError(result.error.message ?? "Could not create your account.");
+    try {
+      const { data, error } = await createClient().auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      if (data.session) {
+        router.push("/dashboard");
+        router.refresh();
+      } else {
+        setMessage("Check your email to confirm your account before signing in.");
+      }
+    } catch {
+      setError(
+        "Could not create your account. Please try again.",
+      );
+    } finally {
       setPending(false);
-      return;
     }
-
-    // autoSignIn is off, so sign in explicitly before entering the dashboard.
-    const signInResult = await authClient.signIn.email({ email, password });
-    if (signInResult.error) {
-      setError(signInResult.error.message ?? "Account created, but sign-in failed.");
-      setPending(false);
-      return;
-    }
-
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      {error ? <p className="error">{error}</p> : null}
+    <form className="auth-form" onSubmit={onSubmit} aria-busy={pending}>
+      {error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {message ? <p className="success" role="status">{message}</p> : null}
 
       <label>
         Name
@@ -48,6 +66,7 @@ export function SignUpForm() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           autoComplete="name"
+          placeholder="Your name"
           required
         />
       </label>
@@ -56,6 +75,7 @@ export function SignUpForm() {
         Email
         <input
           type="email"
+          placeholder="you@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
@@ -65,14 +85,18 @@ export function SignUpForm() {
 
       <label>
         Password
-        <input
-          type="password"
+        <PasswordInput
+          placeholder="Create a password"
+          aria-describedby="password-hint"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           autoComplete="new-password"
           minLength={8}
           required
         />
+        <span className="field-hint" id="password-hint">
+          At least 8 characters.
+        </span>
       </label>
 
       <button type="submit" disabled={pending}>
@@ -80,7 +104,7 @@ export function SignUpForm() {
       </button>
 
       <p className="alt-action">
-        <Link href="/sign-in">Back to sign in</Link>
+        Already have an account? <Link href="/sign-in">Sign in</Link>
       </p>
     </form>
   );

@@ -1,5 +1,25 @@
 "use client";
 import Link from "next/link";
-export default function DashboardError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <section><h1>Could not load this page</h1><p role="alert">Please try again. Your saved data has not been changed.</p><button onClick={reset}>Try again</button><p><Link href="/dashboard">Return to workspaces</Link></p></section>;
+import { EmptyState } from "@/components/ui";
+export default function DashboardError({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  return (
+    <section role="alert">
+      <EmptyState
+        title="We couldn’t load this page"
+        description="Your saved context is still here. Give it another try."
+      >
+        <div className="project-actions" style={{ justifyContent: "center" }}>
+          <button onClick={reset}>Try again</button>
+          <Link className="button secondary" href="/dashboard">
+            Back to workspaces
+          </Link>
+        </div>
+      </EmptyState>
+    </section>
+  );
 }

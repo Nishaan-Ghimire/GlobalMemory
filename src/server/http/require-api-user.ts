@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getCurrentUser } from "@/server/session";
 import { consumeRateLimit } from "./limits";
 import { errorResponse } from "./responses";
 
@@ -12,25 +11,25 @@ import { errorResponse } from "./responses";
 export async function requireApiUser(): Promise<
   { user: { id: string; email: string; name: string } } | { response: NextResponse }
 > {
-  let session;
-  try { session = await auth.api.getSession({ headers: await headers() }); }
+  let user;
+  try { user = await getCurrentUser(); }
   catch (error) { return { response: errorResponse(error) }; }
 
-  if (!session?.user) {
+  if (!user) {
     try { consumeRateLimit("anonymous-api", 60); }
     catch (error) { return { response: errorResponse(error) }; }
     return {
       response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
-  try { consumeRateLimit("user:" + session.user.id); }
+  try { consumeRateLimit("user:" + user.id); }
   catch (error) { return { response: errorResponse(error) }; }
 
   return {
     user: {
-      id: session.user.id,
-      email: session.user.email,
-      name: session.user.name,
+      id: user.id,
+      email: user.email,
+      name: user.name,
     },
   };
 }

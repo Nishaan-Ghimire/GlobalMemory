@@ -1,3 +1,5 @@
+> Current backend: Supabase Auth/Data API. The setup steps below use the active Supabase app; archived Prisma setup scripts are not required.
+
 # Assistant access (Phase 4)
 
 ## Architecture and setup
@@ -13,7 +15,6 @@ pnpm db:generate
 pnpm dev
 ```
 
-If Windows reports that Prisma's DLL is locked, stop the app processes using this checkout and rerun generation before restarting them. No database reset is needed.
 
 Sign in, open a workspace, then **Manage assistant connections**. Create a named credential with read-only or read/write permission and optionally restrict it to one project. Copy the secret immediately; dismissing or leaving the page removes it from view. Only a SHA-256 hash of a random 256-bit secret is saved. Existing connections expose metadata only. Revoke a connection from the same page; the next request fails, including from an already-running adapter. Removing the creator's workspace membership also invalidates access. Each user manages their own connections within an authorized workspace.
 

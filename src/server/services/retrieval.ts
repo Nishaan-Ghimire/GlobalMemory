@@ -1,7 +1,7 @@
-import { MemoryType, Prisma } from "@prisma/client";
+import type { MemoryType } from "@/lib/types";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { NotFoundError } from "@/server/errors";
+import { getDb, dbResult } from "@/lib/db";
+import { getProject } from "./project";
 import { requireMembership } from "@/server/services/workspace";
 import { memoryTypes, validateMemoryInput } from "./memory-input";
 
@@ -17,11 +17,6 @@ const optionsSchema = z.object({
 }).strict();
 export type RetrievalOptions = z.input<typeof optionsSchema>;
 type Scope = { userId: string; workspaceId: string };
-type SearchRow = {
-  id: string; projectId: string | null; content: string; type: MemoryType;
-  sourceClient: string; sourceReference: string | null; version: number;
-  createdAt: Date; updatedAt: Date; relevance: number; totalMatches: bigint;
-};
 export type RetrievedMemory = {
   id: string; projectId: string | null; content: string; type: MemoryType;
   source: { client: string; reference: string | null }; version: number;
@@ -32,38 +27,12 @@ export type RetrievedMemory = {
 export async function retrieveMemories({ userId, workspaceId, ...options }: Scope & RetrievalOptions) {
   await requireMembership({ userId, workspaceId });
   const input = validateMemoryInput(optionsSchema, options);
-  if (input.projectId && !await db.project.findFirst({ where: { id: input.projectId, workspaceId }, select: { id: true } })) throw new NotFoundError("Project");
-  const empty = (reason: "empty_query" | "no_searchable_terms") => ({
-    query: input.query, status: "empty_query" as const, reason,
-    memories: [] as RetrievedMemory[], totalMatches: 0, omittedCount: 0, limit: input.limit,
-  });
-  if (!input.query) return empty("empty_query");
-  const [terms] = await db.$queryRaw<{ count: number }[]>`SELECT numnode(websearch_to_tsquery('english', ${input.query})) AS count`;
-  if (!terms?.count) return empty("no_searchable_terms");
-  const rows = await db.$queryRaw<SearchRow[]>(Prisma.sql`
-    SELECT m.id, m.project_id AS "projectId", m.content, m.type,
-      m.source_client AS "sourceClient", m.source_reference AS "sourceReference",
-      m.version, m.created_at AS "createdAt", m.updated_at AS "updatedAt",
-      ts_rank_cd(to_tsvector('english', m.content), websearch_to_tsquery('english', ${input.query})) AS relevance,
-      count(*) OVER () AS "totalMatches"
-    FROM memory m
-    WHERE m.workspace_id = ${workspaceId}
-      AND m.status = 'confirmed'::"MemoryStatus"
-      AND EXISTS (SELECT 1 FROM membership ms WHERE ms.workspace_id = m.workspace_id AND ms.user_id = ${userId})
-      AND ${input.projectId ? Prisma.sql`(m.project_id IS NULL OR m.project_id = ${input.projectId})` : Prisma.sql`m.project_id IS NULL`}
-      ${input.types?.length ? Prisma.sql`AND m.type::text IN (${Prisma.join(input.types)})` : Prisma.empty}
-      ${input.tags?.length ? Prisma.sql`AND m.tags @> ARRAY[${Prisma.join(input.tags)}]::text[]` : Prisma.empty}
-      AND to_tsvector('english', m.content) @@ websearch_to_tsquery('english', ${input.query})
-    ORDER BY relevance DESC, m.updated_at DESC, m.id ASC
-    LIMIT ${input.limit}
-  `);
-  const totalMatches = Number(rows[0]?.totalMatches ?? 0);
-  const memories: RetrievedMemory[] = rows.map((row) => ({
-    id: row.id, projectId: row.projectId, content: row.content, type: row.type,
-    source: { client: row.sourceClient, reference: row.sourceReference }, version: row.version,
-    createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), relevance: row.relevance,
+  if (input.projectId) await getProject({ userId, workspaceId, projectId: input.projectId });
+  const db = await getDb();
+  return dbResult<{ query: string; status: "ok" | "empty_query" | "no_matches"; reason?: "empty_query" | "no_searchable_terms"; memories: RetrievedMemory[]; totalMatches: number; omittedCount: number; limit: number }>(await db.rpc("search_memories", {
+    p_workspace_id: workspaceId, p_query: input.query, p_project_id: input.projectId ?? null,
+    p_types: input.types ?? null, p_tags: input.tags ?? null, p_limit: input.limit,
   }));
-  return { query: input.query, status: totalMatches ? "ok" as const : "no_matches" as const, memories, totalMatches, omittedCount: totalMatches - memories.length, limit: input.limit };
 }
 
 const contextSchema = optionsSchema.omit({ limit: true }).extend({
@@ -75,10 +44,13 @@ type ContextMemory = RetrievedMemory & { truncated: boolean };
 
 /** Context is a bounded JSON data document; diagnostics never duplicate content. */
 export async function get_context({ userId, workspaceId, ...options }: Scope & ContextOptions) {
-  // Validate caller authorization before accepting even an empty query.
   await requireMembership({ userId, workspaceId });
   const { maxCharacters, ...search } = validateMemoryInput(contextSchema, options);
   const result = await retrieveMemories({ userId, workspaceId, ...search, limit: MAX_RETRIEVAL_RESULTS });
+  return buildContext(result, maxCharacters);
+}
+
+export function buildContext(result: { memories: RetrievedMemory[]; status: string; reason?: string; totalMatches: number; omittedCount: number }, maxCharacters: number) {
   const included: ContextMemory[] = [];
   const omittedIds: string[] = [];
   const truncatedIds: string[] = [];

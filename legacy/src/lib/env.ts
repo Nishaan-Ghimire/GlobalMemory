@@ -6,7 +6,7 @@ import { safeErrorLog } from "@/server/safe-log";
  * Loads `.env` into `process.env` before Prisma reads its schema.
  *
  * Next.js loads `.env` for the app runtime, but Prisma resolves
- * `env("DIRECT_DATABASE_URL")` when the client is constructed, and the value
+ * `env("DATABASE_URL")` when the client is constructed, and the value
  * is not always present in the process environment at that point — notably
  * when the dev server was started before `.env` existed, and under test
  * runners that do not go through Next's env loading.

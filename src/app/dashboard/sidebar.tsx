@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Brand } from "@/components/ui";
+import { SidebarMenu } from "./sidebar-menu";
+import { WorkspaceNav } from "./workspace-nav";
 
 import { SignOutButton } from "@/app/dashboard/sign-out-button";
 import { listWorkspacesForUser } from "@/server/services/workspace";
@@ -12,26 +15,28 @@ export async function Sidebar({ user }: SidebarProps) {
 
   return (
     <aside className="sidebar">
-      <div>
-        <Link href="/dashboard" className="brand">
-          Memory Hub
-        </Link>
-      </div>
-
-      <nav aria-label="Workspaces">
-        <p className="section-label">Workspaces</p>
-        <div className="workspace-list">
-          {memberships.map(({ workspace }) => (
-            <Link key={workspace.id} href={`/dashboard/w/${workspace.id}`}>
-              <span>{workspace.name}</span>
-              <span className="count">{workspace._count.projects}</span>
-            </Link>
-          ))}
-        </div>
-      </nav>
-
+      <Brand />
+      <SidebarMenu>
+        <nav aria-label="Workspaces">
+          <p className="section-label">Workspaces</p>
+          <div className="workspace-list">
+            {memberships.map(({ workspace }) => (
+              <Link key={workspace.id} href={`/dashboard/w/${workspace.id}`}>
+                <span>{workspace.name}</span>
+                <span className="count">{workspace._count.projects}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+        <WorkspaceNav />
+      </SidebarMenu>
       <div className="sidebar-footer">
-        <span>{user.email}</span>
+        <div className="account-row">
+          <span className="avatar" aria-hidden="true">
+            {user.name.slice(0, 1).toUpperCase()}
+          </span>
+          <span>{user.email}</span>
+        </div>
         <SignOutButton />
       </div>
     </aside>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { authClient } from "@/lib/auth-client";
+import { createClient } from "@/utils/supabase/client";
 
 export function SignOutButton() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export function SignOutButton() {
         setPending(true);
         setError(false);
         try {
-          const result = await authClient.signOut();
+          const result = await createClient().auth.signOut({ scope: "local" });
           if (result.error) { setError(true); return; }
           router.push("/sign-in"); router.refresh();
         } catch { setError(true); } finally { setPending(false); }
