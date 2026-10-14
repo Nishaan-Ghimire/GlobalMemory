@@ -14,7 +14,8 @@ Requires Node 22+ and pnpm 10.
 2. In your hosted Supabase project's **SQL Editor**, run the complete contents of
    [`supabase/migrations/20261004070000_supabase_native.sql`](supabase/migrations/20261004070000_supabase_native.sql).
    This is a **fresh app-schema setup**. It aborts if old app tables exist; it does
-   not drop or overwrite them. Do not apply the archived Prisma migrations.
+   not drop or overwrite them. Do not apply the archived Prisma migrations. For
+   remote MCP, also apply the additive migration described in [hosted-mcp.md](docs/hosted-mcp.md).
 3. Under **Authentication → URL Configuration**, set the Site URL to
    `http://localhost:3000` (or your actual origin), and allow
    `/auth/callback` and `/auth/confirm` on that origin. Use your HTTPS origin for
@@ -65,9 +66,10 @@ applying the migration. Mock auth tests do not substitute for a live Auth check.
   remap IDs/ownership, preserve statuses, detect duplicates, and never overwrite
   existing memories. Export includes current records, not full revision backups.
 - Six assistant tools use scoped connection credentials via `/api/assistant/:tool`
-  and the [stdio MCP adapter](docs/mcp.md). The only anonymous capability RPC
-  hashes and verifies the raw credential, checks live membership/revocation,
-  enforces project/read-write restrictions, and forces assistant edits to proposed
+  and the [stdio MCP adapter](docs/mcp.md), plus the remote `/mcp` transport.
+  Anonymous capability RPCs hash and verify the raw credential and check live
+  membership/revocation. Tool execution enforces project/read-write restrictions
+  and forces assistant edits to proposed
   status. Token hashes are not exposed through the Data API.
 - HTTP body limits are 128 KiB (1 MiB for transfer). Basic rate limits are bounded
   and process-local; multi-instance deployments need shared ingress limits.
@@ -83,3 +85,7 @@ scripts, and implementation notes. It is excluded from active TypeScript, lint,
 and test discovery. Those old integration tests are not advertised as passing
 under the new backend. New Supabase/PostgreSQL tests exercise the replacement.
 Local databases and existing user changes have not been reset or deleted.
+
+## Remote MCP transport
+
+The `/mcp` endpoint serves the existing six assistant tools over stateless Streamable HTTP with scoped connection credentials. See [hosted MCP and Vercel deployment](docs/hosted-mcp.md) for required configuration, the additive migration, health/readiness checks and protocol limits. OAuth and hosted ChatGPT/Claude client verification remain separate work.

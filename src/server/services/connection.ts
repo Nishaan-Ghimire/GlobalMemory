@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+import { getSupabaseConfig } from "@/utils/supabase/config";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getDb, dbResult } from "@/lib/db";
@@ -22,4 +24,16 @@ export async function revokeConnection({ connectionId, ...scope }: Scope & { con
   await requireMembership(scope); const db = await getDb();
   const revoked = dbResult<boolean>(await db.rpc("revoke_connection", { p_workspace_id: scope.workspaceId, p_connection_id: connectionId }));
   if (!revoked) throw new NotFoundError("Connection");
+}
+
+/** Verify the capability on every MCP request, including discovery; no memory read. */
+export async function authenticateAssistantConnection(secret: string, signal?: AbortSignal) {
+  if (!/^mhc_[A-Za-z0-9_-]{43}$/.test(secret)) throw new CredentialError();
+  signal?.throwIfAborted();
+  const { url, key } = getSupabaseConfig();
+  const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const result = await db.rpc("authenticate_connection", { p_secret: secret })
+    .abortSignal(signal ?? AbortSignal.timeout(15000));
+  if (result.error?.code === "PT401") throw new CredentialError();
+  if (dbResult<boolean>(result) !== true) throw new CredentialError();
 }

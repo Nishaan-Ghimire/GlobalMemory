@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, afterAll, describe, expect, it } from "vitest";
 import { randomUUID, createHash } from "node:crypto";
@@ -22,7 +22,9 @@ beforeAll(async () => {
     CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}');
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     GRANT USAGE ON SCHEMA auth TO anon,authenticated;`);
-  await db.exec(readFileSync("supabase/migrations/20261004070000_supabase_native.sql", "utf8"));
+  for (const migration of readdirSync("supabase/migrations").filter((file) => file.endsWith(".sql")).sort()) {
+    await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
+  }
 }, 30000);
 beforeEach(async () => {
   await db.exec("RESET ROLE");
@@ -49,6 +51,24 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     await expect(rpc("memory_write", "$1::uuid", [workspace])).rejects.toMatchObject({ code: "42501" });
     await expect(db.query("SELECT memory_hub_private.write_memory($1,$2,'create','{}')", [user, workspace])).rejects.toMatchObject({ code: "42501" });
     await expect(rpc("assistant_tool", "NULL,'get_memory','{}'")).rejects.toMatchObject({ code: "PT401" });
+  });
+  it("authenticates discovery without returning metadata and rejects revoked/lost-member credentials", async () => {
+    const credential = await rpc<{ secret: string; connection: { id: string } }>("create_connection", "$1::uuid,'MCP Reader'", [workspace]);
+    await actAs(null);
+    expect(await rpc("authenticate_connection", "$1", [credential.secret])).toBe(true);
+    for (const invalid of [null, "mhc_" + "x".repeat(43), createHash("sha256").update(credential.secret).digest("hex")]) {
+      await expect(rpc("authenticate_connection", "$1", [invalid])).rejects.toMatchObject({ code: "PT401" });
+    }
+    await actAs(user);
+    await rpc("revoke_connection", "$1::uuid,$2::uuid", [workspace, credential.connection.id]);
+    await actAs(null);
+    await expect(rpc("authenticate_connection", "$1", [credential.secret])).rejects.toMatchObject({ code: "PT401" });
+    await actAs(user);
+    const second = await rpc<{ secret: string }>("create_connection", "$1::uuid,'Second'", [workspace]);
+    await db.exec("RESET ROLE");
+    await db.query("DELETE FROM public.membership WHERE user_id=$1", [user]);
+    await actAs(null);
+    await expect(rpc("authenticate_connection", "$1", [second.secret])).rejects.toMatchObject({ code: "PT401" });
   });
   it("creates atomic revisions, rejects stale writes, and cascades deletion", async () => {
     const first = await memory(); expect(first.version).toBe(1);

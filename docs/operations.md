@@ -46,5 +46,6 @@ workflow in docs/supabase.md.
 
 The previous stack and its fixtures/scripts are retained under `legacy/`, not
 part of active builds/tests/migrations. The stdio adapter remains in scripts/mcp;
-real hosted OAuth/remote MCP transport and password-recovery UI remain separate
-work. No deployment, hosted reset, local deletion, or data transfer is automatic.
+hosted OAuth and password-recovery UI remain separate work. The bearer-authenticated
+remote MCP transport, health probe and Vercel setup are described in
+[hosted-mcp.md](hosted-mcp.md). No deployment, hosted reset, local deletion, or data transfer is automatic.
