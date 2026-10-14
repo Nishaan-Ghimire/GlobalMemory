@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-Active · 2026-10-10. Covers authentication and every workspace screen. Evidence: user-provided sign-in/projects screenshots; live Resonate sign-in and Vela auth references; README.md; src/app/globals.css; auth forms; dashboard sidebar, project list, memory editor, review, connection, transfer and onboarding components. No existing design brief, image assets, Storybook or screenshot baselines were present. The skill's referenced templates/AGENTS.md is unavailable locally.
+Active · 2026-10-14. Covers authentication and every workspace screen. Evidence: user-provided sign-in/projects screenshots; live Resonate sign-in and Vela auth references; README.md; src/app/globals.css; auth forms; dashboard sidebar, project list, memory editor, review, connection, transfer and onboarding components. No existing design brief, image assets, Storybook or screenshot baselines were present. The skill's referenced templates/AGENTS.md is unavailable locally.
 
 The redesign began on design-auth-v1 from committed main (eaca67b). Following the requested consolidation, this branch now includes the Supabase migration in the single working directory at /Users/nishanghimire/Desktop/global_memory. The original design commits are retained; prior Prisma/Better Auth code is archived under legacy/. See docs/git-consolidation.md.
 
@@ -10,7 +10,7 @@ Three phases: (1) visual foundation and sign-in/sign-up, (2) workspace shell and
 
 ## Brand
 
-Memory Hub is calm, precise and quietly helpful. A small interlocking mark represents shared context. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
+Global Memory is calm, precise and quietly helpful. A small interlocking mark represents shared context. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
 
 ## Product goals
 

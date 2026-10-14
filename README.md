@@ -1,4 +1,4 @@
-# Memory Hub
+# Global Memory
 
 Shared, versioned context for AI assistants. The active application now uses
 **Next.js + Supabase Auth + Supabase PostgreSQL/Data API**. Prisma and Better Auth

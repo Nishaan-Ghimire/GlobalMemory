@@ -57,7 +57,7 @@ describe("hosted MCP protocol", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("mcp-session-id")).toBeNull();
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toMatchObject({ id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "memory-hub" } } });
+    expect(await response.json()).toMatchObject({ id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "global-memory" } } });
     const client = await connect();
     try { expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(toolNames); }
     finally { await client.close(); }
@@ -89,7 +89,7 @@ describe("hosted MCP protocol", () => {
       mocks.authenticate.mockRejectedValue(new CredentialError());
       const response = await POST(request(rpc("tools/list")));
       expect(response.status).toBe(401);
-      expect(response.headers.get("www-authenticate")).toBe('Bearer realm="memory-hub"');
+      expect(response.headers.get("www-authenticate")).toBe('Bearer realm="global-memory"');
     } finally { await first.close(); await second.close(); }
   });
   it("maps domain failures to safe tool errors without leaking exceptions or logs", async () => {
@@ -202,7 +202,7 @@ describe("MCP transport safeguards", () => {
     expect(log).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ event: "mcp_failure", category: "database" }));
   });
   it("reports only configuration/liveness via health, never remote readiness or secrets", async () => {
-    expect(await health().json()).toEqual({ status: "ok", service: "memory-hub" });
+    expect(await health().json()).toEqual({ status: "ok", service: "global-memory" });
     expect(mocks.authenticate).not.toHaveBeenCalled();
     vi.stubEnv("MCP_PUBLIC_URL", ""); expect(health().status).toBe(503);
   });

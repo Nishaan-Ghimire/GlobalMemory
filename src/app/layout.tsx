@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Memory Hub",
+  title: "Global Memory",
   description: "Shared context, independent of your assistant.",
 };
 

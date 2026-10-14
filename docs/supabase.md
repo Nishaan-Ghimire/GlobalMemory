@@ -85,7 +85,7 @@ credential as a secret and do not log it.
 See [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
 and [function security/grants](https://supabase.com/docs/guides/database/functions).
 Review additional project tables, views, and RPCs separately; this migration
-secures only Memory Hub's schema. Apply future schema changes through reviewed
+secures only Global Memory's schema. Apply future schema changes through reviewed
 Supabase migrations, not the archived Prisma toolchain.
 
 ## Verification and remaining setup

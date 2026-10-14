@@ -4,7 +4,7 @@
 
 ## Architecture and setup
 
-An MCP client launches a local Node stdio adapter. The adapter sends bearer-authenticated POST requests to the running Memory Hub HTTP API. The hub derives user, workspace, project restriction, permission, and write source from the credential; tool arguments cannot provide identity. This API is an internal JSON tool gateway. The separate `/mcp` endpoint now serves stateless Streamable HTTP with the same scoped credentials; see [hosted transport and Vercel setup](hosted-mcp.md).
+An MCP client launches a local Node stdio adapter. The adapter sends bearer-authenticated POST requests to the running Global Memory HTTP API. The hub derives user, workspace, project restriction, permission, and write source from the credential; tool arguments cannot provide identity. This API is an internal JSON tool gateway. The separate `/mcp` endpoint now serves stateless Streamable HTTP with the same scoped credentials; see [hosted transport and Vercel setup](hosted-mcp.md).
 
 Use the app's documented setup in README.md, then apply the Supabase migrations:
 
@@ -61,7 +61,7 @@ The current [official Claude Code MCP guide](https://code.claude.com/docs/en/mcp
 ```json
 {
   "mcpServers": {
-    "memory-hub": {
+    "global-memory": {
       "command": "node",
       "args": ["C:/Users/you/global_memory/scripts/mcp/stdio.mjs"],
       "env": {
@@ -73,7 +73,7 @@ The current [official Claude Code MCP guide](https://code.claude.com/docs/en/mcp
 }
 ```
 
-Set the environment before starting Claude Code, approve the project's MCP configuration when prompted, and use `/mcp` to inspect its connection. Ask it to save a proposed fact, confirm that fact in Memory Hub, then ask it to retrieve context. The secret is expanded from the environment, never stored in this configuration.
+Set the environment before starting Claude Code, approve the project's MCP configuration when prompted, and use `/mcp` to inspect its connection. Ask it to save a proposed fact, confirm that fact in Global Memory, then ask it to retrieve context. The secret is expanded from the environment, never stored in this configuration.
 
 ## VS Code setup (documented, not tested here)
 
@@ -82,7 +82,7 @@ The current [official VS Code MCP configuration reference](https://code.visualst
 ```json
 {
   "servers": {
-    "memory-hub": {
+    "global-memory": {
       "type": "stdio",
       "command": "node",
       "args": ["C:/Users/you/global_memory/scripts/mcp/stdio.mjs"],

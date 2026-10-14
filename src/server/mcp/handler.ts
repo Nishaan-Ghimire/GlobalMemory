@@ -99,7 +99,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     return finish(await Promise.race([transport.handleRequest(request, { parsedBody: body }), aborted]));
   } catch (error) {
     if (signal.aborted) return finish(rpcError(504, -32000, "MCP request deadline exceeded"));
-    if (error instanceof CredentialError) return finish(rpcError(401, -32000, "Invalid or revoked credential", { "WWW-Authenticate": 'Bearer realm="memory-hub"' }));
+    if (error instanceof CredentialError) return finish(rpcError(401, -32000, "Invalid or revoked credential", { "WWW-Authenticate": 'Bearer realm="global-memory"' }));
     if (error instanceof RateLimitError) return finish(rpcError(429, -32000, "Rate limit reached", { "Retry-After": String(error.retryAfter) }));
     if (error instanceof RequestSizeError) return finish(rpcError(413, -32000, "Request too large"));
     if (error instanceof ValidationError) return finish(rpcError(400, -32700, "Invalid JSON"));

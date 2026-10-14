@@ -20,7 +20,7 @@ export function createMcpServer({ url, token }) {
       return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result };
     } catch {
       // Never expose fetch errors, headers, environment variables, or secrets.
-      return { isError: true, content: [{ type: "text", text: "Unable to reach Memory Hub" }] };
+      return { isError: true, content: [{ type: "text", text: "Unable to reach Global Memory" }] };
     }
   });
 }

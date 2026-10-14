@@ -9,7 +9,7 @@ export function GET() {
   try {
     getMcpConfig();
     getSupabaseConfig();
-    return Response.json({ status: "ok", service: "memory-hub" }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ status: "ok", service: "global-memory" }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ status: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }

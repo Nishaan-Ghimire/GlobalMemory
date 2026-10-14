@@ -70,7 +70,7 @@ export function SignInForm() {
       </button>
 
       <p className="alt-action">
-        New to Memory Hub? <Link href="/sign-up">Create an account</Link>
+        New to Global Memory? <Link href="/sign-up">Create an account</Link>
       </p>
     </form>
   );

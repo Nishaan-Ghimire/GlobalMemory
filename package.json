@@ -1,5 +1,5 @@
 {
-  "name": "memory-hub",
+  "name": "global-memory",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.33.4",

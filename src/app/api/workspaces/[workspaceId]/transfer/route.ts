@@ -12,7 +12,7 @@ export async function GET(request: Request, context: Context) {
   try {
     const scope = new URL(request.url).searchParams.get("projectId");
     const document = await exportMemories({ userId: guard.user.id, ...await context.params, ...(scope ? { projectId: scope === "general" ? null : scope } : {}) });
-    return NextResponse.json(document, { headers: { "Content-Disposition": 'attachment; filename="memory-hub-v1.json"', "Cache-Control": "no-store" } });
+    return NextResponse.json(document, { headers: { "Content-Disposition": 'attachment; filename="global-memory-v1.json"', "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }
 export async function POST(request: Request, context: Context) {

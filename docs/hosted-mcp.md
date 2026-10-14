@@ -1,6 +1,6 @@
 # Hosted MCP endpoint (issue #2)
 
-Memory Hub provides stateless Streamable HTTP at `/mcp` alongside the existing
+Global Memory provides stateless Streamable HTTP at `/mcp` alongside the existing
 local stdio adapter and `/api/assistant/[tool]` JSON gateway. Both MCP transports
 register the same six tool definitions from `scripts/mcp/tools.mjs`; hosted calls
 invoke the existing Supabase assistant service directly.

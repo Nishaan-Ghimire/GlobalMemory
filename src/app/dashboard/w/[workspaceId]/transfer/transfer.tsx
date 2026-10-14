@@ -136,7 +136,7 @@ export function Transfer({
               const url = URL.createObjectURL(await response.blob());
               const link = document.createElement("a");
               link.href = url;
-              link.download = "memory-hub-v1.json";
+              link.download = "global-memory-v1.json";
               link.click();
               URL.revokeObjectURL(url);
               setNotice("Export downloaded.");
@@ -157,7 +157,7 @@ export function Transfer({
       <section className="panel">
         <h2>Import with preview</h2>
         <p>
-          Import up to 500 memories from a Memory Hub JSON file (1 MiB maximum). Imported memories are saved in the destination you choose.
+          Import up to 500 memories from a Global Memory JSON file (1 MiB maximum). Imported memories are saved in the destination you choose.
         </p>
         <label>
           JSON file
