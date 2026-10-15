@@ -14,6 +14,11 @@ changes; rebuild if public values change.
 
 ## One-time database setup
 
+These instructions are for a **fresh** application schema. For an existing
+database or an empty CLI history alongside existing tables, use the
+[migration audit and adoption procedure](migration-adoption.md) first. Never
+rerun the bootstrap or mark it applied merely because table names match.
+
 Open the correct Supabase project → **SQL Editor** → **New query**, paste the
 entire [`20261004070000_supabase_native.sql`](../supabase/migrations/20261004070000_supabase_native.sql),
 and run it once. The script is transactional and aborts if any old app tables

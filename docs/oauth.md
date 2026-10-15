@@ -16,6 +16,9 @@ Data API access.
    reuses the existing assistant dispatcher for both credential types. It is
    additive and does not rename/drop existing tables or transfer data. Back up
    the project before migrations; test in staging first.
+   On an existing database with missing bootstrap history, first complete the
+   [schema audit and adoption gates](migration-adoption.md). Do not rerun the
+   bootstrap or mark any version applied without proof of its effects.
 2. Keep `MCP_PUBLIC_URL=https://global-memory.vercel.app/mcp` and the existing
    public Supabase environment variables. Add a server-only `OAUTH_COOKIE_SECRET`
    generated with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.

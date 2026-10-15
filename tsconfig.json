@@ -30,8 +30,9 @@
     }
   },
   "include": [
-    ".next-dev-3001/types/**/*.ts",
     ".next-dev-3000/types/**/*.ts",
+    ".next-dev-3000/types/**/*.ts",
+    ".next-dev-3001/types/**/*.ts",
     ".next-dev-3002/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
@@ -40,7 +41,7 @@
     "src/**/*.tsx",
     "tests/**/*.ts",
     "vitest.config.ts",
-    ".next-dev-3000/types/**/*.ts"
+    ".next-dev-3218/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
