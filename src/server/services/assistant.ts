@@ -26,14 +26,17 @@ export type AssistantTool = keyof typeof schemas;
 export const assistantTools = Object.keys(schemas);
 
 /** Identity/scope/provenance come exclusively from the verified credential. */
-export async function executeAssistantTool(secret: string, tool: string, raw: unknown, signal?: AbortSignal) {
-  if (!/^mhc_[A-Za-z0-9_-]{43}$/.test(secret)) throw new CredentialError();
+export async function executeAssistantTool(secret: string, tool: string, raw: unknown, signal?: AbortSignal, resource?: string) {
+  if (!/^(mhc|gma)_[A-Za-z0-9_-]{43}$/.test(secret) || (secret.startsWith("gma_") && !resource)) throw new CredentialError();
   if (!Object.hasOwn(schemas, tool)) throw new NotFoundError("Tool");
   const input = validateMemoryInput(schemas[tool as AssistantTool], raw);
   const { url, key } = getSupabaseConfig();
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   signal?.throwIfAborted();
-  const result = await db.rpc("assistant_tool", { p_secret: secret, p_tool: tool === "get_context" ? "search_memory" : tool, p_input: tool === "get_context" ? { ...input, limit: 50 } : input }).abortSignal(signal ?? AbortSignal.timeout(15000));
+  const args = { p_tool: tool === "get_context" ? "search_memory" : tool, p_input: tool === "get_context" ? { ...input, limit: 50 } : input };
+  const result = await (secret.startsWith("gma_")
+    ? db.rpc("oauth_assistant_tool", { p_token: secret, p_resource: resource, ...args })
+    : db.rpc("assistant_tool", { p_secret: secret, ...args })).abortSignal(signal ?? AbortSignal.timeout(15000));
   if (result.error?.code === "PT401") throw new CredentialError();
   if (tool === "get_context") {
     const data = dbResult<{ memories: RetrievedMemory[]; status: string; reason?: string; totalMatches: number; omittedCount: number }>(result);

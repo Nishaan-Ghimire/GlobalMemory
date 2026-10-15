@@ -1,0 +1,32 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - link "Global Memory." [ref=e4] [cursor=pointer]:
+      - /url: /sign-in
+    - region [ref=e10]:
+      - generic [ref=e11]:
+        - generic [aria-hidden] [ref=e12]: ✳
+        - heading "Connect ChatGPT" [level=1] [ref=e13]
+        - paragraph [ref=e14]: Choose what this assistant can access in Global Memory.
+      - paragraph [ref=e15]: Signed in as example@example.com. After approval, you’ll return to chatgpt.com.
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - text: Workspace
+          - combobox "Workspace" [ref=e18]:
+            - option "Personal workspace" [selected]
+            - option "Team workspace"
+        - generic [ref=e19]:
+          - text: Project
+          - combobox "Project A project restriction also allows reading workspace-wide memories." [ref=e20]:
+            - option "All projects in this workspace" [selected]
+            - option "Writing project"
+          - generic [ref=e21]: A project restriction also allows reading workspace-wide memories.
+        - generic [ref=e22]:
+          - text: Permission
+          - combobox "Permission" [ref=e23]:
+            - option "Read only" [selected]
+            - option "Read and propose changes"
+        - paragraph [ref=e24]: Read access includes memories and their current status. Proposed changes need your review before becoming confirmed context. You can revoke access in Connections.
+        - button "Allow access" [ref=e25] [cursor=pointer]
+        - button "Cancel" [ref=e26] [cursor=pointer]
+    - paragraph [ref=e27]: Your context. Connected.
+  - alert [ref=e28]

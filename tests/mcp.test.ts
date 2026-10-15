@@ -57,10 +57,21 @@ describe("hosted MCP protocol", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("mcp-session-id")).toBeNull();
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toMatchObject({ id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "memory-hub" } } });
+    expect(await response.json()).toMatchObject({ id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "global-memory" } } });
     const client = await connect();
     try { expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(toolNames); }
     finally { await client.close(); }
+  });
+  it("accepts OAuth access tokens with resource binding and exposes OAuth tool metadata", async () => {
+    const access = "gma_" + "o".repeat(43);
+    const client = await connect(access);
+    try {
+      const tools = (await client.listTools()).tools;
+      expect(tools.find((tool) => tool.name === "save_memory")?._meta).toMatchObject({securitySchemes:[{type:"oauth2",scopes:["memory:read","memory:write"]}]});
+      await client.callTool({name:"search_memory",arguments:{query:"oauth"}});
+      expect(mocks.authenticate).toHaveBeenCalledWith(access,expect.any(AbortSignal),endpoint);
+      expect(mocks.execute).toHaveBeenCalledWith(access,"search_memory",{query:"oauth"},expect.any(AbortSignal),endpoint);
+    } finally { await client.close(); }
   });
   it("invokes reads and proposed writes with credential identity, never tool-supplied identity", async () => {
     const client = await connect();
@@ -73,7 +84,7 @@ describe("hosted MCP protocol", () => {
       for (const [name, args] of cases) {
         const result = await client.callTool({ name, arguments: args });
         expect(result.isError).not.toBe(true);
-        expect(mocks.execute).toHaveBeenLastCalledWith(token, name, args, expect.any(AbortSignal));
+        expect(mocks.execute).toHaveBeenLastCalledWith(token, name, args, expect.any(AbortSignal), endpoint);
       }
       mocks.execute.mockClear();
       expect((await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "attack", userId: "other" } })).isError).toBe(true);
@@ -84,12 +95,12 @@ describe("hosted MCP protocol", () => {
     const first = await connect(); const second = await connect(otherToken);
     try {
       await Promise.all([first.callTool({ name: "search_memory", arguments: { query: "one" } }), second.callTool({ name: "search_memory", arguments: { query: "two" } })]);
-      expect(mocks.execute).toHaveBeenCalledWith(token, "search_memory", { query: "one" }, expect.any(AbortSignal));
-      expect(mocks.execute).toHaveBeenCalledWith(otherToken, "search_memory", { query: "two" }, expect.any(AbortSignal));
+      expect(mocks.execute).toHaveBeenCalledWith(token, "search_memory", { query: "one" }, expect.any(AbortSignal), endpoint);
+      expect(mocks.execute).toHaveBeenCalledWith(otherToken, "search_memory", { query: "two" }, expect.any(AbortSignal), endpoint);
       mocks.authenticate.mockRejectedValue(new CredentialError());
       const response = await POST(request(rpc("tools/list")));
       expect(response.status).toBe(401);
-      expect(response.headers.get("www-authenticate")).toBe('Bearer realm="memory-hub"');
+      expect(response.headers.get("www-authenticate")).toBe(`Bearer resource_metadata="https://memory.example/.well-known/oauth-protected-resource/mcp", scope="memory:read"`);
     } finally { await first.close(); await second.close(); }
   });
   it("maps domain failures to safe tool errors without leaking exceptions or logs", async () => {
@@ -202,7 +213,7 @@ describe("MCP transport safeguards", () => {
     expect(log).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ event: "mcp_failure", category: "database" }));
   });
   it("reports only configuration/liveness via health, never remote readiness or secrets", async () => {
-    expect(await health().json()).toEqual({ status: "ok", service: "memory-hub" });
+    expect(await health().json()).toEqual({ status: "ok", service: "global-memory" });
     expect(mocks.authenticate).not.toHaveBeenCalled();
     vi.stubEnv("MCP_PUBLIC_URL", ""); expect(health().status).toBe(503);
   });

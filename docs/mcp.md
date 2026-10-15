@@ -4,7 +4,7 @@
 
 ## Architecture and setup
 
-An MCP client launches a local Node stdio adapter. The adapter sends bearer-authenticated POST requests to the running Memory Hub HTTP API. The hub derives user, workspace, project restriction, permission, and write source from the credential; tool arguments cannot provide identity. This API is an internal JSON tool gateway. The separate `/mcp` endpoint now serves stateless Streamable HTTP with the same scoped credentials; see [hosted transport and Vercel setup](hosted-mcp.md).
+An MCP client launches a local Node stdio adapter. The adapter sends bearer-authenticated POST requests to the running Global Memory HTTP API. The hub derives user, workspace, project restriction, permission, and write source from the credential; tool arguments cannot provide identity. This API is an internal JSON tool gateway. The separate `/mcp` endpoint now serves stateless Streamable HTTP with the same scoped credentials; see [hosted transport and Vercel setup](hosted-mcp.md).
 
 Use the app's documented setup in README.md, then apply the Supabase migrations:
 
@@ -61,7 +61,7 @@ The current [official Claude Code MCP guide](https://code.claude.com/docs/en/mcp
 ```json
 {
   "mcpServers": {
-    "memory-hub": {
+    "global-memory": {
       "command": "node",
       "args": ["C:/Users/you/global_memory/scripts/mcp/stdio.mjs"],
       "env": {
@@ -73,7 +73,7 @@ The current [official Claude Code MCP guide](https://code.claude.com/docs/en/mcp
 }
 ```
 
-Set the environment before starting Claude Code, approve the project's MCP configuration when prompted, and use `/mcp` to inspect its connection. Ask it to save a proposed fact, confirm that fact in Memory Hub, then ask it to retrieve context. The secret is expanded from the environment, never stored in this configuration.
+Set the environment before starting Claude Code, approve the project's MCP configuration when prompted, and use `/mcp` to inspect its connection. Ask it to save a proposed fact, confirm that fact in Global Memory, then ask it to retrieve context. The secret is expanded from the environment, never stored in this configuration.
 
 ## VS Code setup (documented, not tested here)
 
@@ -82,7 +82,7 @@ The current [official VS Code MCP configuration reference](https://code.visualst
 ```json
 {
   "servers": {
-    "memory-hub": {
+    "global-memory": {
       "type": "stdio",
       "command": "node",
       "args": ["C:/Users/you/global_memory/scripts/mcp/stdio.mjs"],
@@ -97,12 +97,12 @@ The current [official VS Code MCP configuration reference](https://code.visualst
 
 Set both environment variables before launching a fresh VS Code process so substitution sees them. Alternatively point envFile to an ignored, local credential environment file. Use MCP: List Servers to start/trust the server, then select its tools in agent chat. For Agent Host sessions, consult the official guide's portable .mcp.json format and configuration forwarding rules. The [official management guide](https://code.visualstudio.com/docs/agent-customization/mcp-servers) explains current configuration locations and trust prompts.
 
-## Hosted ChatGPT and Claude: OAuth and client verification remain
+## Hosted ChatGPT and Claude: client verification remains
 
-No hosted client compatibility is claimed or tested for this phase. The remote `/mcp` transport supports bearer-header clients. Hosted connector OAuth and client compatibility still require sub-issues #3, #6 and #7.
+No hosted client compatibility is claimed or tested for this phase. The remote `/mcp` transport supports bearer-header clients. Scoped OAuth is implemented under issue #3; see [OAuth setup](oauth.md). Actual hosted client compatibility still requires sub-issues #6 and #7.
 
-- **ChatGPT:** deploy the `/mcp` endpoint over HTTPS. For private access implement OAuth 2.1 authorization code with PKCE, protected-resource and authorization-server metadata, supported client registration, and scope/resource/audience validation. The current [official OpenAI authentication guide](https://developers.openai.com/plugins/build/auth) describes these requirements. A workspace connection secret is not a substitute for that OAuth flow.
-- **Claude hosted connectors:** deploy the remote MCP endpoint so it is reachable from Anthropic's cloud and implement the connector's authentication flow, then test actual discovery and calls. The [official Claude remote connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) distinguishes hosted connectors from local desktop configuration. OAuth and hosted client verification remain additional implementation.
+- **ChatGPT:** deploy the `/mcp` endpoint over HTTPS. For private access configure the implemented PKCE OAuth flow, metadata, predefined client and exact callback URI using [oauth.md](oauth.md). The current [official OpenAI authentication guide](https://developers.openai.com/plugins/build/auth) describes these requirements. A workspace connection secret is not a substitute for that OAuth flow.
+- **Claude hosted connectors:** deploy the remote MCP endpoint so it is reachable from Anthropic's cloud and register its exact client id/callback before testing actual discovery and calls. The [official Claude remote connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) distinguishes hosted connectors from local desktop configuration. Hosted client verification remains additional work.
 
 ## Verification and limitations
 
@@ -112,6 +112,6 @@ Tested client: the SDK 1.31.0 protocol Client, spawning the actual Node stdio ad
 
 The archived legacy production smoke script also ran the SDK Client against the built Next server itself. With the app running at a trusted test origin, the old command was `node --env-file=.env legacy/scripts/verify-phase4.mjs http://localhost:3115`; it targets the archived Prisma stack, not the active Supabase backend. It creates unique fixtures, verifies all six tools and permission/revocation/conflict behavior, checks safe Connections HTML and stylesheet delivery, and removes only its own data.
 
-Claude Code, VS Code, hosted ChatGPT, and hosted Claude have not been launched/tested with this server. Their configurations above are based on current official documentation. The remote HTTP transport is documented in [hosted-mcp.md](hosted-mcp.md). There is no OAuth server, credential expiration, or automatic secret rotation. Phase 5 adds process-local API rate limiting and streaming body limits; see docs/operations.md for production requirements. To rotate, create a new credential and revoke the old one.
+Claude Code, VS Code, hosted ChatGPT, and hosted Claude have not been launched/tested with this server. Their configurations above are based on current official documentation. The remote HTTP transport is documented in [hosted-mcp.md](hosted-mcp.md). OAuth credentials now expire and rotate; see [oauth.md](oauth.md). Static local connection credentials still require manual rotation. Phase 5 adds process-local API rate limiting and streaming body limits; see docs/operations.md for production requirements. To rotate, create a new credential and revoke the old one.
 
 Phase 5 additionally verifies two independently configured SDK stdio clients, with actual browser confirmation/editing/revocation. They are protocol test clients, not real assistants. That historical demonstration is preserved in legacy/scripts/verify-phase5.mjs and targets the archived stack. Active isolated tests and hosted transport verification are described in hosted-mcp.md.

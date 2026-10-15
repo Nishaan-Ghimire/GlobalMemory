@@ -27,12 +27,14 @@ export async function revokeConnection({ connectionId, ...scope }: Scope & { con
 }
 
 /** Verify the capability on every MCP request, including discovery; no memory read. */
-export async function authenticateAssistantConnection(secret: string, signal?: AbortSignal) {
-  if (!/^mhc_[A-Za-z0-9_-]{43}$/.test(secret)) throw new CredentialError();
+export async function authenticateAssistantConnection(secret: string, signal?: AbortSignal, resource?: string) {
+  if (!/^(mhc|gma)_[A-Za-z0-9_-]{43}$/.test(secret) || (secret.startsWith("gma_") && !resource)) throw new CredentialError();
   signal?.throwIfAborted();
   const { url, key } = getSupabaseConfig();
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const result = await db.rpc("authenticate_connection", { p_secret: secret })
+  const result = await (secret.startsWith("gma_")
+    ? db.rpc("oauth_validate_token", { p_token: secret, p_resource: resource })
+    : db.rpc("authenticate_connection", { p_secret: secret }))
     .abortSignal(signal ?? AbortSignal.timeout(15000));
   if (result.error?.code === "PT401") throw new CredentialError();
   if (dbResult<boolean>(result) !== true) throw new CredentialError();

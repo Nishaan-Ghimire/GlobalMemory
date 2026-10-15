@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-const client = new Client({ name: "memory-hub-readiness", version: "1" });
+const client = new Client({ name: "global-memory-readiness", version: "1" });
 let transport;
 try {
   const url = new URL(process.env.MEMORY_HUB_MCP_URL ?? "http://localhost:3000/mcp");
@@ -19,9 +19,9 @@ try {
   const { tools } = await client.listTools();
   const expected = ["archive_memory", "get_context", "get_memory", "save_memory", "search_memory", "update_memory"];
   if (JSON.stringify(tools.map((tool) => tool.name).sort()) !== JSON.stringify(expected)) throw new Error("Invalid discovery");
-  process.stdout.write("Memory Hub MCP initialization and six-tool discovery passed. No data changed.\n");
+  process.stdout.write("Global Memory MCP initialization and six-tool discovery passed. No data changed.\n");
 } catch {
-  process.stderr.write("Memory Hub MCP verification failed. Check URL, credential, migration and server availability.\n");
+  process.stderr.write("Global Memory MCP verification failed. Check URL, credential, migration and server availability.\n");
   process.exitCode = 1;
 } finally {
   await client.close();

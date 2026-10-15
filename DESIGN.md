@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-Active · 2026-10-10. Covers authentication and every workspace screen. Evidence: user-provided sign-in/projects screenshots; live Resonate sign-in and Vela auth references; README.md; src/app/globals.css; auth forms; dashboard sidebar, project list, memory editor, review, connection, transfer and onboarding components. No existing design brief, image assets, Storybook or screenshot baselines were present. The skill's referenced templates/AGENTS.md is unavailable locally.
+Active · 2026-10-14. Covers authentication and every workspace screen. Evidence: user-provided sign-in/projects screenshots; live Resonate sign-in and Vela auth references; README.md; src/app/globals.css; auth forms; dashboard sidebar, project list, memory editor, review, connection, transfer and onboarding components. No existing design brief, image assets, Storybook or screenshot baselines were present. The skill's referenced templates/AGENTS.md is unavailable locally.
 
 The redesign began on design-auth-v1 from committed main (eaca67b). Following the requested consolidation, this branch now includes the Supabase migration in the single working directory at /Users/nishanghimire/Desktop/global_memory. The original design commits are retained; prior Prisma/Better Auth code is archived under legacy/. See docs/git-consolidation.md.
 
@@ -10,11 +10,11 @@ Three phases: (1) visual foundation and sign-in/sign-up, (2) workspace shell and
 
 ## Brand
 
-Memory Hub is calm, precise and quietly helpful. A small interlocking mark represents shared context. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
+Global Memory is calm, precise and quietly helpful. A small interlocking mark represents shared context. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
 
 ## Product goals
 
-Help people retain reusable context across assistants, organize projects, and confidently review suggestions. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. New auth providers and new product features are out of scope. The existing Supabase migration is integrated while preserving the redesigned interface.
+Help people retain reusable context across assistants, organize projects, and confidently review suggestions. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. OAuth consent for hosted assistants is now in scope under issue #3; Supabase remains the user sign-in provider. The existing Supabase migration is integrated while preserving the redesigned interface.
 
 ## Personas and jobs
 
@@ -22,7 +22,7 @@ Assume individual builders and small teams capturing decisions and preferences, 
 
 ## Information architecture
 
-Sign-in and sign-up lead to the dashboard. Workspace selection and primary navigation live in a persistent sidebar. Projects, Memories, Review proposals, Search, Connections, Import / export and Getting started remain distinct routes. Project and memory details use clear back links. Each page has an eyebrow, title, short description, primary task and secondary information.
+Sign-in and sign-up lead to the dashboard. Workspace selection and primary navigation live in a persistent sidebar. Projects, Memories, Review proposals, Search, Connections, Import / export and Getting started remain distinct routes. Project and memory details use clear back links. Each page has an eyebrow, title, short description, primary task and secondary information. OAuth authorization leads through existing sign-in to a focused consent screen, then returns to the registered assistant callback.
 
 ## Design principles
 
@@ -34,7 +34,7 @@ Light warm-neutral canvas (#f7f8fa), white surfaces, charcoal text (#202329), mu
 
 ## Components
 
-Single token source: src/app/globals.css. Shared brand mark, page header, empty state and navigation components. Shared auth frame with descriptive heading, visible labels, email/password fields and primary submit. Reuse existing project, memory, connection, proposal and transfer actions. Cards contain meaningful groups rather than every text fragment. Show selected navigation with aria-current.
+Single token source: src/app/globals.css. Shared brand mark, page header, empty state and navigation components. Shared auth frame with descriptive heading, visible labels, email/password fields and primary submit. Reuse existing project, memory, connection, proposal and transfer actions. Cards contain meaningful groups rather than every text fragment. Show selected navigation with aria-current. Consent reuses the auth frame and form controls, shows the assistant name and callback host, offers workspace/project scope and defaults to read only. Approval and cancellation are explicit; permission is never silently broadened.
 
 ## Accessibility
 
@@ -46,7 +46,7 @@ Desktop: 240px sidebar, flexible reading canvas capped around 1100px. Below 900p
 
 ## Interaction states
 
-Submit shows pending text and disables duplicate actions; errors retain input and permit retry. Empty lists explain what belongs there and offer a next action. Use real data for counts. Preserve conflict handling, confirmation before irreversible memory deletion, credential disclosure and import preview. Network failures use existing recovery messages. No invented offline support.
+Submit shows pending text and disables duplicate actions; errors retain input and permit retry. Empty lists explain what belongs there and offer a next action. Use real data for counts. Preserve conflict handling, confirmation before irreversible memory deletion, credential disclosure and import preview. Network failures use existing recovery messages. No invented offline support. Expired consent requests direct the user back to their assistant; pending approval disables duplicate submission.
 
 ## Content voice
 

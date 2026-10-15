@@ -22,6 +22,19 @@ describe("bearer service boundary for hosted MCP", () => {
     expect(mocks.abort).toHaveBeenCalledWith(signal);
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
   });
+  it("uses audience-bound OAuth RPCs and never passes an OAuth token to the legacy capability RPC", async () => {
+    const access = "gma_" + "o".repeat(43);
+    const resource = "https://global-memory.example/mcp";
+    await authenticateAssistantConnection(access,undefined,resource);
+    expect(mocks.rpc).toHaveBeenLastCalledWith("oauth_validate_token",{p_token:access,p_resource:resource});
+    mocks.abort.mockResolvedValue({data:{status:"proposed"},error:null});
+    await executeAssistantTool(access,"save_memory",{type:"fact",content:"OAuth proposal"},undefined,resource);
+    expect(mocks.rpc).toHaveBeenLastCalledWith("oauth_assistant_tool",{p_token:access,p_resource:resource,p_tool:"save_memory",p_input:{type:"fact",content:"OAuth proposal"}});
+    mocks.rpc.mockClear();
+    await expect(authenticateAssistantConnection(access)).rejects.toThrow(CredentialError);
+    await expect(executeAssistantTool(access,"get_memory",{memoryId:"memory"})).rejects.toThrow(CredentialError);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
   it("rejects invalid credentials/results and preserves upstream outages as errors", async () => {
     await expect(authenticateAssistantConnection("invalid")).rejects.toThrow(CredentialError);
     expect(mocks.create).not.toHaveBeenCalled();

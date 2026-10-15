@@ -3,8 +3,11 @@
 ## Updates
 
 1. Back up the hosted database and record the current app/migration version.
-2. Review new files under `supabase/migrations/`. Apply with the SQL Editor or a
-   linked Supabase CLI (`pnpm db:deploy`). Never reset/drop populated tables.
+2. Review new files under `supabase/migrations/` and the remote migration history.
+   Use the [existing-installation audit](migration-adoption.md) if bootstrap
+   history is missing. Apply reviewed pending files with linked Supabase CLI
+   (`pnpm db:deploy`); new installations follow [supabase.md](supabase.md).
+   Never reset/drop populated tables or replay the bootstrap.
 3. Install the frozen pnpm lockfile and run typecheck, lint, tests, and build.
 4. Deploy with the two public Supabase variables, HTTPS Auth Site URL, and exact
    allowed callback URLs. Rebuild when the public configuration changes.
@@ -46,6 +49,6 @@ workflow in docs/supabase.md.
 
 The previous stack and its fixtures/scripts are retained under `legacy/`, not
 part of active builds/tests/migrations. The stdio adapter remains in scripts/mcp;
-hosted OAuth and password-recovery UI remain separate work. The bearer-authenticated
+password-recovery UI remains separate work. Scoped hosted OAuth setup and token lifecycle are described in [oauth.md](oauth.md). The bearer-authenticated
 remote MCP transport, health probe and Vercel setup are described in
 [hosted-mcp.md](hosted-mcp.md). No deployment, hosted reset, local deletion, or data transfer is automatic.

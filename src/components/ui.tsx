@@ -27,7 +27,7 @@ export function Brand({ href = "/dashboard" }: { href?: string }) {
         </svg>
       </span>
       <span>
-        Memory Hub<span className="brand-dot">.</span>
+        Global Memory<span className="brand-dot">.</span>
       </span>
     </Link>
   );

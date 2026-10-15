@@ -14,6 +14,11 @@ changes; rebuild if public values change.
 
 ## One-time database setup
 
+These instructions are for a **fresh** application schema. For an existing
+database or an empty CLI history alongside existing tables, use the
+[migration audit and adoption procedure](migration-adoption.md) first. Never
+rerun the bootstrap or mark it applied merely because table names match.
+
 Open the correct Supabase project → **SQL Editor** → **New query**, paste the
 entire [`20261004070000_supabase_native.sql`](../supabase/migrations/20261004070000_supabase_native.sql),
 and run it once. The script is transactional and aborts if any old app tables
@@ -85,7 +90,7 @@ credential as a secret and do not log it.
 See [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
 and [function security/grants](https://supabase.com/docs/guides/database/functions).
 Review additional project tables, views, and RPCs separately; this migration
-secures only Memory Hub's schema. Apply future schema changes through reviewed
+secures only Global Memory's schema. Apply future schema changes through reviewed
 Supabase migrations, not the archived Prisma toolchain.
 
 ## Verification and remaining setup

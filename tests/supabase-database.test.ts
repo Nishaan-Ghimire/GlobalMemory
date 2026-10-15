@@ -121,6 +121,100 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     await db.exec("RESET ROLE"); await db.query("DELETE FROM public.membership WHERE user_id=$1", [user]);
     await actAs(null); await expect(rpc("assistant_tool", "$1,'search_memory','{}'", [credential.secret])).rejects.toMatchObject({ code: "PT401" });
   });
+  type Tokens = { access_token:string; refresh_token:string; scope:string; error?:string };
+  const resource = "https://global-memory.example/mcp";
+  const verifier = "v".repeat(64);
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  async function consent(permission = "read_write", project: string | null = null, nonce = createHash("sha256").update(randomUUID()).digest("hex")) {
+    return rpc<string>("oauth_authorize", "$1::uuid,$2::uuid,$3,'chatgpt','ChatGPT','https://chatgpt.com/callback',$4,$5,$6", [workspace,project,permission,resource,challenge,nonce]);
+  }
+  async function exchange(code: string, overrides: Record<string,unknown> = {}) {
+    const args = { client:"chatgpt",resource,redirect:"https://chatgpt.com/callback",verifier,...overrides };
+    return rpc<Tokens>("oauth_exchange", "'authorization_code',$1,$2,$3,$4,$5", [code,args.client,args.resource,args.redirect,args.verifier]);
+  }
+  const refresh = (token:string, scopes: string[] | null = null) => rpc<Tokens>("oauth_exchange", "'refresh_token',$1,'chatgpt',$2,NULL,NULL,$3::text[]", [token,resource,scopes]);
+  const validate = (token:string,audience = resource) => rpc("oauth_validate_token", "$1,$2", [token,audience]);
+  it("issues hash-only, audience-bound OAuth tokens with scoped proposed writes and isolated reads", async () => {
+    const project = (await db.query<{id:string}>("INSERT INTO public.project(workspace_id,name) VALUES ($1,'OAuth project') RETURNING id", [workspace])).rows[0]!;
+    const general = await memory();
+    const code = await consent("read_write",project.id);
+    await actAs(null); const tokens = await exchange(code);
+    expect(tokens.access_token).toMatch(/^gma_[A-Za-z0-9_-]{43}$/);
+    expect(tokens.refresh_token).toMatch(/^gmr_[A-Za-z0-9_-]{43}$/);
+    expect(await validate(tokens.access_token)).toBe(true);
+    await expect(validate(tokens.access_token,"https://other.example/mcp")).rejects.toMatchObject({code:"PT401"});
+    const saved = await rpc<{id:string;status:string;project_id:string}>("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({type:"fact",content:"OAuth proposal"})]);
+    expect(saved).toMatchObject({status:"proposed",project_id:project.id});
+    expect(await rpc("oauth_assistant_tool", "$1,$2,'get_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({memoryId:general.id})])).toMatchObject({id:general.id});
+    await expect(rpc("oauth_assistant_tool", "$1,$2,'update_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({memoryId:general.id,expectedVersion:1,content:"escape"})])).rejects.toMatchObject({code:"PT404"});
+    await expect(db.query("SELECT * FROM memory_hub_private.oauth_access")).rejects.toMatchObject({code:"42501"});
+    await db.exec("RESET ROLE");
+    const stored = JSON.stringify((await db.query("SELECT * FROM memory_hub_private.oauth_grant")).rows);
+    expect(stored).not.toContain(code); expect(stored).not.toContain(tokens.access_token); expect(stored).not.toContain(tokens.refresh_token);
+  });
+  it("rejects mismatched client, redirect, resource and PKCE proof before consuming a code", async () => {
+    const code = await consent(); await actAs(null);
+    for (const override of [{client:"other"},{redirect:"https://evil.example/callback"},{resource:"https://other.example/mcp"},{verifier:"wrong".repeat(12)},{verifier:challenge},{verifier:null}]) {
+      expect(await exchange(code,override)).toMatchObject({error:"invalid_grant"});
+    }
+    const tokens = await exchange(code); expect(await validate(tokens.access_token)).toBe(true);
+    expect(await exchange(code)).toMatchObject({error:"invalid_grant"});
+    await expect(validate(tokens.access_token)).rejects.toMatchObject({code:"PT401"});
+  });
+  it("rotates refresh tokens and permanently revokes the family on token reuse", async () => {
+    const code = await consent(); await actAs(null); const first = await exchange(code);
+    const second = await refresh(first.refresh_token);
+    expect(second.refresh_token).not.toBe(first.refresh_token); expect(await validate(second.access_token)).toBe(true);
+    expect(await refresh(first.refresh_token)).toMatchObject({error:"invalid_grant"});
+    await expect(validate(first.access_token)).rejects.toMatchObject({code:"PT401"});
+    await expect(validate(second.access_token)).rejects.toMatchObject({code:"PT401"});
+    expect(await refresh(second.refresh_token)).toMatchObject({error:"invalid_grant"});
+  });
+  it("enforces code/access/grant expiry and read-only scope narrowing", async () => {
+    const expired = await consent(); await db.exec("RESET ROLE");
+    await db.exec("UPDATE memory_hub_private.oauth_grant SET code_expires_at=now()-interval '1 second'");
+    await actAs(null); expect(await exchange(expired)).toMatchObject({error:"invalid_grant"});
+    await actAs(user); const code = await consent(); await actAs(null); const first = await exchange(code);
+    const second = await refresh(first.refresh_token,["memory:read"]);
+    expect(second.scope).toBe("memory:read");
+    expect(await refresh(second.refresh_token,["memory:read","memory:write"])).toMatchObject({error:"invalid_scope"});
+    await expect(validate(first.access_token)).rejects.toMatchObject({code:"PT401"});
+    await expect(rpc("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [second.access_token,resource,JSON.stringify({type:"fact",content:"denied"})])).rejects.toMatchObject({code:"PT403"});
+    await db.exec("RESET ROLE"); await db.exec("UPDATE memory_hub_private.oauth_access SET expires_at=now()-interval '1 second'");
+    await actAs(null); await expect(validate(second.access_token)).rejects.toMatchObject({code:"PT401"});
+    const third = await refresh(second.refresh_token); expect(await validate(third.access_token)).toBe(true);
+    await db.exec("RESET ROLE"); await db.exec("UPDATE memory_hub_private.oauth_grant SET expires_at=now()-interval '1 second'");
+    await actAs(null); expect(await refresh(third.refresh_token)).toMatchObject({error:"invalid_grant"});
+    await expect(validate(third.access_token)).rejects.toMatchObject({code:"PT401"});
+  });
+  it("binds consent to membership/project and consumes each browser consent nonce once", async () => {
+    await actAs(null); await expect(consent()).rejects.toMatchObject({code:"42501"});
+    await actAs(other); await expect(consent()).rejects.toMatchObject({code:"PT403"});
+    const foreign = (await db.query<{id:string}>("INSERT INTO public.project(workspace_id,name) VALUES ($1,'Foreign') RETURNING id",[otherWorkspace])).rows[0]!;
+    await actAs(user); await expect(consent("read_write",foreign.id)).rejects.toMatchObject({code:"PT404"});
+    const nonce = createHash("sha256").update(randomUUID()).digest("hex");
+    await consent("read",null,nonce);
+    await expect(consent("read",null,nonce)).rejects.toMatchObject({code:"23505"});
+    expect((await db.query("SELECT id FROM public.connection")).rows).toHaveLength(1);
+  });
+  it("dashboard and OAuth revocation both block all access and future refreshes", async () => {
+    const code = await consent(); await actAs(null); const tokens = await exchange(code);
+    await rpc("oauth_revoke", "$1,'other-client'", [tokens.access_token]); expect(await validate(tokens.access_token)).toBe(true);
+    await rpc("oauth_revoke", "$1,'chatgpt'", [tokens.refresh_token]);
+    await expect(validate(tokens.access_token)).rejects.toMatchObject({code:"PT401"}); expect(await refresh(tokens.refresh_token)).toMatchObject({error:"invalid_grant"});
+    await actAs(user); const second = await consent("read");
+    const connection = (await db.query<{id:string}>("SELECT id FROM public.connection WHERE revoked_at IS NULL")).rows[0]!;
+    await actAs(null); const next = await exchange(second);
+    await actAs(user); await rpc("revoke_connection", "$1::uuid,$2::uuid", [workspace,connection.id]);
+    await actAs(null); await expect(validate(next.access_token)).rejects.toMatchObject({code:"PT401"}); expect(await refresh(next.refresh_token)).toMatchObject({error:"invalid_grant"});
+    await rpc("oauth_revoke", "'unknown','chatgpt'");
+  });
+  it("removed membership invalidates active OAuth tokens and refreshes", async () => {
+    const code = await consent(); await actAs(null); const tokens = await exchange(code);
+    await db.exec("RESET ROLE"); await db.query("DELETE FROM public.membership WHERE user_id=$1", [user]);
+    await actAs(null); await expect(validate(tokens.access_token)).rejects.toMatchObject({code:"PT401"});
+    expect(await refresh(tokens.refresh_token)).toMatchObject({error:"invalid_grant"});
+  });
   it("previews duplicates, remaps file ownership, atomically imports with history, and prevents replay", async () => {
     const doc = JSON.stringify({ schemaVersion: 1, workspaceId: otherWorkspace, memories: [{ id: randomUUID(), projectId: randomUUID(), type: "fact", content: " imported ", tags: ["a","b"], status: "confirmed", version: 999 }, { type: "fact", content: "imported", tags: ["b","a"] }] });
     const preview = await rpc<{ previewToken: string; createCount: number; skipCount: number }>("preview_import", "$1::uuid,$2::jsonb", [workspace, doc]);
