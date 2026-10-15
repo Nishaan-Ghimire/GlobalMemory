@@ -30,10 +30,10 @@ invoke the existing Supabase assistant service directly.
   reviewed in the dashboard. Tool RPCs revalidate scope inside the transaction,
   including revocation between discovery and invocation.
 
-This is a bearer-capability transport for clients that can supply request
-headers. OAuth discovery/authorization and hosted ChatGPT/Claude compatibility
-are separate sub-issues (#3, #6 and #7). A private connection secret alone does
-not establish those clients' OAuth compatibility.
+This transport accepts existing static credentials and scoped OAuth access tokens.
+OAuth discovery, consent and token lifecycle are documented in [oauth.md](oauth.md).
+Hosted ChatGPT/Claude compatibility still needs real client verification (#6/#7).
+A static connection secret is not a substitute for OAuth.
 
 ## Boundaries and errors
 

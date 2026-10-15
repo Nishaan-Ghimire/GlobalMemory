@@ -1,0 +1,26 @@
+"use client";
+import { useState } from "react";
+
+type Choice = { id:string; name:string; projects:{ id:string; name:string }[] };
+export function ConsentForm({ choices,nonce,allowWrite }: { choices:Choice[]; nonce:string; allowWrite:boolean }) {
+  const [workspace,setWorkspace] = useState(choices[0]?.id ?? "");
+  const [pending,setPending] = useState(false);
+  const selected = choices.find((choice) => choice.id === workspace);
+  return <form action="/oauth/decision" method="post" className="auth-form" aria-busy={pending} onSubmit={(event) => { if (pending) event.preventDefault(); else setPending(true); }}>
+    <input type="hidden" name="csrf" value={nonce} />
+    <label>Workspace<select name="workspaceId" value={workspace} onChange={(event) => setWorkspace(event.target.value)} required>
+      {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
+    </select></label>
+    <label>Project<select name="projectId" key={workspace} defaultValue="">
+      <option value="">All projects in this workspace</option>
+      {selected?.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+    </select><span className="field-hint">A project restriction also allows reading workspace-wide memories.</span></label>
+    <label>Permission<select name="permission" defaultValue="read">
+      <option value="read">Read only</option>
+      {allowWrite ? <option value="read_write">Read and propose changes</option> : null}
+    </select></label>
+    <p className="field-hint">Read access includes memories and their current status. Proposed changes need your review before becoming confirmed context. You can revoke access in Connections.</p>
+    <button type="submit" name="decision" value="approve" disabled={!workspace} aria-disabled={pending}>{pending ? "Connecting…" : "Allow access"}</button>
+    <button type="submit" name="decision" value="deny" className="secondary" aria-disabled={pending} formNoValidate>Cancel</button>
+  </form>;
+}

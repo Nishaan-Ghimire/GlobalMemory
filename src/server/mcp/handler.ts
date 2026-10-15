@@ -14,7 +14,7 @@ function rpcError(status: number, code: number, message: string, headers?: Heade
   return Response.json({ jsonrpc: "2.0", error: { code, message }, id: null }, { status, headers });
 }
 
-function toolFailure(error: unknown): CallToolResult {
+function toolFailure(error: unknown, challenge: string): CallToolResult {
   const text = error instanceof CredentialError ? "Invalid or revoked credential" :
     error instanceof ForbiddenError ? "Connection permission denied" :
     error instanceof NotFoundError ? "Memory, project, or tool not found" :
@@ -23,7 +23,7 @@ function toolFailure(error: unknown): CallToolResult {
   if (![CredentialError, ForbiddenError, NotFoundError, ConflictError, ValidationError].some((type) => error instanceof type)) {
     safeErrorLog("mcp_failure", error);
   }
-  return { isError: true, content: [{ type: "text", text }] };
+  return { isError: true, content: [{ type: "text", text }], ...(error instanceof CredentialError ? { _meta: { "mcp/www_authenticate": [challenge] } } : {}) };
 }
 
 /** Stateless JSON responses: no shared sessions, credentials, or open SSE streams. */
@@ -32,6 +32,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   try { config = getMcpConfig(); }
   catch { return rpcError(503, -32603, "MCP endpoint is not configured", { "Cache-Control": "no-store" }); }
 
+  const challenge = `Bearer resource_metadata="${config.endpoint.origin}/.well-known/oauth-protected-resource/mcp", scope="memory:read"`;
   const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", Vary: "Origin" });
   const finish = (response: Response) => {
     headers.forEach((value, key) => response.headers.set(key, value));
@@ -60,13 +61,13 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   const timer = setTimeout(() => controller.abort(new Error("Request timed out")), MCP_TIMEOUT_MS);
   let server: ReturnType<typeof createToolServer> | undefined;
   try {
-    const token = /^Bearer (mhc_[A-Za-z0-9_-]{43})$/.exec(request.headers.get("authorization") ?? "")?.[1];
+    const token = /^Bearer ((?:mhc|gma)_[A-Za-z0-9_-]{43})$/.exec(request.headers.get("authorization") ?? "")?.[1];
     if (!token) {
       consumeRateLimit("anonymous-mcp", 60);
       throw new CredentialError();
     }
     consumeRateLimit(credentialRateKey(token));
-    await Promise.race([authenticateAssistantConnection(token, signal), aborted]);
+    await Promise.race([authenticateAssistantConnection(token, signal, config.endpoint.href), aborted]);
     if (request.method !== "POST") {
       return finish(rpcError(405, -32000, "No session or standalone event stream", { Allow: "POST, OPTIONS" }));
     }
@@ -90,16 +91,16 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     server = createToolServer(async (tool, input) => {
       try {
         signal.throwIfAborted();
-        const result = await executeAssistantTool(token, tool, input, signal);
+        const result = await executeAssistantTool(token, tool, input, signal, config.endpoint.href);
         return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result as Record<string, unknown> };
-      } catch (error) { return toolFailure(error); }
-    });
+      } catch (error) { return toolFailure(error, challenge); }
+    }, { oauth: true });
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
     return finish(await Promise.race([transport.handleRequest(request, { parsedBody: body }), aborted]));
   } catch (error) {
     if (signal.aborted) return finish(rpcError(504, -32000, "MCP request deadline exceeded"));
-    if (error instanceof CredentialError) return finish(rpcError(401, -32000, "Invalid or revoked credential", { "WWW-Authenticate": 'Bearer realm="global-memory"' }));
+    if (error instanceof CredentialError) return finish(rpcError(401, -32000, "Invalid or revoked credential", { "WWW-Authenticate": challenge }));
     if (error instanceof RateLimitError) return finish(rpcError(429, -32000, "Rate limit reached", { "Retry-After": String(error.retryAfter) }));
     if (error instanceof RequestSizeError) return finish(rpcError(413, -32000, "Request too large"));
     if (error instanceof ValidationError) return finish(rpcError(400, -32700, "Invalid JSON"));

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/utils/supabase/client";
 
-export function SignUpForm() {
+export function SignUpForm({ next = "/dashboard" }: { next?: string }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -28,7 +28,7 @@ export function SignUpForm() {
         password,
         options: {
           data: { name },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         },
       });
       if (error) {
@@ -36,7 +36,7 @@ export function SignUpForm() {
         return;
       }
       if (data.session) {
-        router.push("/dashboard");
+        router.push(next);
         router.refresh();
       } else {
         setMessage("Check your email to confirm your account before signing in.");
@@ -104,7 +104,7 @@ export function SignUpForm() {
       </button>
 
       <p className="alt-action">
-        Already have an account? <Link href="/sign-in">Sign in</Link>
+        Already have an account? <Link href={`/sign-in?next=${encodeURIComponent(next)}`}>Sign in</Link>
       </p>
     </form>
   );

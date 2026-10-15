@@ -88,4 +88,4 @@ Local databases and existing user changes have not been reset or deleted.
 
 ## Remote MCP transport
 
-The `/mcp` endpoint serves the existing six assistant tools over stateless Streamable HTTP with scoped connection credentials. See [hosted MCP and Vercel deployment](docs/hosted-mcp.md) for required configuration, the additive migration, health/readiness checks and protocol limits. OAuth and hosted ChatGPT/Claude client verification remain separate work.
+The `/mcp` endpoint serves the existing six assistant tools over stateless Streamable HTTP with scoped connection credentials. See [hosted MCP and Vercel deployment](docs/hosted-mcp.md) for required configuration, the additive migration, health/readiness checks and protocol limits. Scoped OAuth authorization and token rotation are described in [OAuth setup](docs/oauth.md). Hosted ChatGPT/Claude client verification remains separate work.

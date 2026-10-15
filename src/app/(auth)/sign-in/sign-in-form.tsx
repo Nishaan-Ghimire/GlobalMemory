@@ -7,7 +7,7 @@ import Link from "next/link";
 import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/utils/supabase/client";
 
-export function SignInForm() {
+export function SignInForm({ next = "/dashboard" }: { next?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +25,7 @@ export function SignInForm() {
         setError(error.message);
         return;
       }
-      router.push("/dashboard");
+      router.push(next);
       router.refresh();
     } catch {
       setError("Could not sign in. Please try again.");
@@ -70,7 +70,7 @@ export function SignInForm() {
       </button>
 
       <p className="alt-action">
-        New to Global Memory? <Link href="/sign-up">Create an account</Link>
+        New to Global Memory? <Link href={`/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Link>
       </p>
     </form>
   );
