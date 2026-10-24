@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "globalmemory-sandbox",
+  "version": "0.1.0",
+  "description": "Retrieve shared context and propose memories in the isolated GlobalMemory sandbox.",
+  "author": { "name": "GlobalMemory" },
+  "homepage": "https://sandbox.globalmemory.io",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "GlobalMemory Sandbox",
+        "shortDescription": "Shared memory for your AI",
+        "longDescription": "Test shared preferences, facts and project decisions across assistants. Uses sandbox accounts and sample data only. New memories and edits require review in GlobalMemory.",
+        "developerName": "GlobalMemory",
+        "category": "Productivity",
+        "capabilities": [],
+        "defaultPrompt": "Find my confirmed preferences in GlobalMemory.",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

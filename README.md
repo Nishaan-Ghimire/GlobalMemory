@@ -89,3 +89,11 @@ Local databases and existing user changes have not been reset or deleted.
 ## Remote MCP transport
 
 The `/mcp` endpoint serves the existing six assistant tools over stateless Streamable HTTP with scoped connection credentials. See [hosted MCP and Vercel deployment](docs/hosted-mcp.md) for required configuration, the additive migration, health/readiness checks and protocol limits. OAuth and hosted ChatGPT/Claude client verification remain separate work.
+
+## Launch and staged releases
+
+The public landing page lives at `/`, with connection instructions at
+`/integrations`. See [release workflow](docs/release-workflow.md) for
+feature → develop → sandbox → main and [launch plan](docs/launch-plan.md) for
+remaining integration, operational and open-source milestones. Set `APP_ENV` to
+`production` only for production; sandbox uses a separate Supabase project.

@@ -22,7 +22,7 @@ export default function HomePage() {
     <MarketingHeader />
     <main id="main-content">
       <section className="landing-hero marketing-width">
-        <div className="hero-copy"><span className="release-label"><span /> Building in public · Early access</span>
+        <div className="hero-copy"><span className="release-label"><span /> Early access · In development</span>
           <h1>Your context.<br /><span>Every assistant.</span></h1>
           <p className="hero-description">You shouldn’t have to introduce yourself every time you switch AI. Give your preferences, projects and decisions a home that travels with you.</p>
           <div className="marketing-actions"><Link className="marketing-button primary" href="/sign-up">Create your memory <span aria-hidden="true">↗</span></Link><a className="marketing-button secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>

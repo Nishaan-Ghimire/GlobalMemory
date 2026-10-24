@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "globalmemory": {
+      "type": "streamable-http",
+      "url": "https://sandbox.globalmemory.io/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": { "mode": "provided", "clientId": "global-memory-chatgpt", "tokenEndpointAuthMethod": "none" },
+            "baseScopes": ["memory:read"],
+            "defaultScopes": ["memory:read"]
+          }
+        }
+      }
+    }
+  }
+}
