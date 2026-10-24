@@ -59,8 +59,11 @@ must never ship with source. No license has been selected on the owner's behalf.
 - Sandbox APP_ENV, MCP_PUBLIC_URL, public Supabase URL/key, separate OAuth cookie
   secret and ChatGPT public-client registration are configured. Health and OAuth
   metadata return 200; unauthenticated MCP returns 401.
-- Private plugin package source is in `plugins/globalmemory-sandbox`; it has not
-  been saved to the account or published. This waits for the live OAuth endpoint.
+- Private plugin package source is in `plugins/globalmemory-sandbox`. Saved to the
+  owner's account on October 25: plugin `plugins_6adcfb2d093c81918e6f9797e6426664`,
+  release `pluginrel_6adcfb2f60bc8191ab7eba307ef50ad0`. Installation and OAuth linking
+  remain user acceptance steps; there is no public listing.
+  https://chatgpt.com/plugins/plugins_6adcfb2d093c81918e6f9797e6426664
 - GitHub refused protected branches on this private repository's current plan.
   A production environment update containing self-review allowance was rejected
   by automatic approval review and was not applied. Existing approval policies
