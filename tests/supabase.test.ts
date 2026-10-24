@@ -117,3 +117,21 @@ describe("Supabase session middleware", () => {
       .rejects.toThrow("auth unavailable");
   });
 });
+
+describe("public marketing and environment isolation", () => {
+  it("serves marketing without constructing an auth client", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    for (const path of ["/", "/integrations", "/robots.txt", "/sitemap.xml"]) {
+      const response = await middleware(new NextRequest(`https://sandbox.globalmemory.io${path}`));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    }
+    expect(mocks.server).not.toHaveBeenCalled();
+  });
+  it("still refreshes auth for protected routes and permits production indexing", async () => {
+    vi.stubEnv("APP_ENV", "production");
+    const response = await middleware(new NextRequest("https://globalmemory.io/dashboard"));
+    expect(mocks.claims).toHaveBeenCalledOnce();
+    expect(response.headers.has("X-Robots-Tag")).toBe(false);
+  });
+});
