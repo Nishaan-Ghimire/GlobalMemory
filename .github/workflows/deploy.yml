@@ -1,0 +1,45 @@
+name: Deploy approved release
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy (run from its matching branch)
+        type: choice
+        options: [sandbox, production]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    env:
+      VERCEL_ORG_ID: team_TA5xFGmBU8ykqaLg2upCMozX
+      VERCEL_PROJECT_ID: ${{ inputs.environment == 'production' && 'prj_chccoshNZ2vMy0D99BBq8xvNsXH6' || 'prj_4BmLqYrUtEQJbvN61jNObGFZU2O4' }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      RELEASE_ENV: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check release branch and credentials
+        run: |
+          expected=sandbox
+          if [ "$RELEASE_ENV" = production ]; then expected=main; fi
+          test "$GITHUB_REF" = "refs/heads/$expected" || { echo "Use the $expected branch"; exit 1; }
+          test -n "$VERCEL_TOKEN" || { echo "Configure the environment's VERCEL_TOKEN secret"; exit 1; }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm lint && pnpm test && pnpm build
+      - name: Deploy exact checkout
+        run: pnpm dlx vercel@65.2.0 deploy --prod --yes --token "$VERCEL_TOKEN" > deployment-url.txt
+      - name: Save deployment URL
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-${{ inputs.environment }}
+          path: deployment-url.txt
