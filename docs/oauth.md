@@ -19,7 +19,7 @@ Data API access.
    On an existing database with missing bootstrap history, first complete the
    [schema audit and adoption gates](migration-adoption.md). Do not rerun the
    bootstrap or mark any version applied without proof of its effects.
-2. Keep `MCP_PUBLIC_URL=https://global-memory.vercel.app/mcp` and the existing
+2. Keep `MCP_PUBLIC_URL=https://globalmemory.io/mcp` and the existing
    public Supabase environment variables. Add a server-only `OAUTH_COOKIE_SECRET`
    generated with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
    Store it in Vercel's environment settings, not source control. Rotating it
@@ -51,13 +51,17 @@ OAuth grants are audience-bound to their original `/mcp` URL; the new origin
 rejects them. Do not silently migrate an audience. The external ChatGPT callback
 URI remains the exact URI registered for that client.
 
+For sandbox, use `https://sandbox.globalmemory.io/mcp`, the separate sandbox
+Supabase project and a different OAuth cookie secret. Complete sandbox acceptance
+before changing production configuration. See [release workflow](release-workflow.md).
+
 ## Add to ChatGPT
 
 In ChatGPT on the web, open **Plugins → + → Add custom MCP server** (subject to
 workspace permissions). Set:
 
 - Name: Global Memory
-- Server URL: `https://global-memory.vercel.app/mcp`
+- Server URL: `https://globalmemory.io/mcp`
 - Authentication: OAuth, with a provided/pre-registered public client
 - Client ID: `global-memory-chatgpt` (must match `OAUTH_CLIENTS`)
 - Token endpoint authentication: `none`; leave client secret empty

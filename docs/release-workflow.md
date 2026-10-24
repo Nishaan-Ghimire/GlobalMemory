@@ -53,7 +53,9 @@ Protect develop, sandbox and main against force pushes/deletion and require the
 support protected private branches, CI branch-order checks are advisory until the
 plan supports enforcement; restrict who can merge and follow this procedure.
 
-Vercel's GitHub integration must have access to this private repository to link
-new projects. Until linked, deploy the tested checkout through the authenticated
-Vercel API. Automated releases need a scoped Vercel token stored as the GitHub
+The canonical repository is `Nishaan-Ghimire/GlobalMemory` (the old
+`SharedMemory` URL redirects). The Vercel API can deploy Git source using the
+repository ID `1402746280` and an exact commit SHA. Verify that the project's
+production Git branch is `sandbox` before enabling automatic sandbox Git deploys;
+use explicit API deployment until then. Automated releases need a scoped Vercel token stored as the GitHub
 `VERCEL_TOKEN` secret, never in this repository. See the deployment workflow.
