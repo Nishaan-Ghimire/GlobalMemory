@@ -12,10 +12,10 @@ feature PRs; `sandbox` is the release candidate; `main` is production.
 
 ### Before inviting users
 
-- Finish sandbox database initialization and exact Auth callback configuration.
+- [x] Finish sandbox database initialization and exact Auth callback configuration.
 - Configure production OAuth and the canonical globalmemory.io origin; existing
   tokens bound to the old domain require reauthorization.
-- Verify two distinct GlobalMemory accounts cannot access each other's memories.
+- [x] Verify two distinct GlobalMemory accounts cannot access each other's memories.
 - Complete real ChatGPT and Claude OAuth flows (#6, #7); record exact callback
   URIs/client settings. Test shared confirmed memory across two assistant accounts.
 - Verify write proposals, review, version conflicts and immediate revocation (#8).
@@ -54,13 +54,26 @@ must never ship with source. No license has been selected on the owner's behalf.
 - Verified sandbox domain and first Vercel deployment:
   `dpl_4ViNqzm2TaoksXpap7HrqEc8Dcw8`, source `503177420db3393a4523c63894fdbe7fa3c2347e`.
 - Supabase sandbox `xluihkgauxhelosikwca` created; a read-only query confirmed zero
-  public tables before migration. Follow-up CLI credential/config calls stalled;
-  do not assume migrations or Auth settings are applied until verified.
-- Sandbox APP_ENV, MCP_PUBLIC_URL and public Supabase URL configured. Public key,
-  OAuth secret/client registration and live MCP/Auth acceptance remain pending.
+  public tables before migration. Follow-up access recovered after CLI login on October 25. All three migrations
+  are applied and recorded; Auth uses the exact sandbox site/callback URLs.
+- Sandbox APP_ENV, MCP_PUBLIC_URL, public Supabase URL/key, separate OAuth cookie
+  secret and ChatGPT public-client registration are configured. Health and OAuth
+  metadata return 200; unauthenticated MCP returns 401.
 - Private plugin package source is in `plugins/globalmemory-sandbox`; it has not
   been saved to the account or published. This waits for the live OAuth endpoint.
 - GitHub refused protected branches on this private repository's current plan.
   A production environment update containing self-review allowance was rejected
   by automatic approval review and was not applied. Existing approval policies
   were left unchanged. Do not use administrator bypass to promote production.
+
+
+## Hosted verification · 2026-10-25
+
+`node scripts/release/verify-sandbox.mjs` passed against the live sandbox. It creates
+exactly two synthetic confirmed Auth users, uses ordinary user sessions for
+workspace operations and scoped credentials for MCP, then removes its fixtures.
+Verified six-tool discovery, cross-workspace denial, shared retrieval through a
+second connection, read-only write denial, proposed writes, approval and immediate
+revocation. Admin access is used only for fixture creation/cleanup, kept in process
+memory, and never added to the app. This does not verify email delivery, browser
+cookie flows, ChatGPT/Claude account linking or public marketplace approval.
