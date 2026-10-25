@@ -99,6 +99,7 @@ describe("explicit consent and CSRF",() => {
   it("rejects cross-origin/missing-CSRF requests, changed users and broader permission than requested",async () => {
     const {form,pending}=setup();
     expect((await decision(formRequest("/oauth/decision",form,"https://evil.example"))).status).toBe(400);
+    expect((await decision(formRequest("/oauth/decision",form,"null"))).status).toBe(400);
     form.set("csrf","wrong");expect((await decision(formRequest("/oauth/decision",form))).status).toBe(400);form.set("csrf",pending.nonce);
     mocks.user.mockResolvedValueOnce({id:"other"});expect((await decision(formRequest("/oauth/decision",form))).status).toBe(400);
     mocks.cookie.mockReturnValue({value:signIntent({...pending,scopes:["memory:read"]})});form.set("permission","read_write");expect((await decision(formRequest("/oauth/decision",form))).status).toBe(400);
