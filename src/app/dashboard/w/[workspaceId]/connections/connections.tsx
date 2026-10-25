@@ -1,5 +1,6 @@
 "use client";
 import { EmptyState } from "@/components/ui";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -32,6 +33,7 @@ export function Connections({
     <>
       <section className="panel">
         <h2>Connect an assistant</h2>
+        <p>Using ChatGPT or Claude? <Link href="/integrations">Follow the connection guide</Link>. OAuth connections appear here after authorization. Create a credential below for a local MCP client or a supported bearer-token connection.</p>
         <form
           onSubmit={async (event) => {
             event.preventDefault();

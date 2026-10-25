@@ -60,3 +60,16 @@ Next.js 15 App Router, React 19, TypeScript and plain CSS. Use Supabase Auth and
 
 - [ ] Owner: product. Future brand identity and dark-mode preference; this version intentionally adopts a light theme based on the supplied references.
 - [x] Supabase migration reconciled locally with this branch; both recovery stashes remain available.
+
+## Public launch surface · 2026-10-24
+
+Public `/` now introduces the product instead of redirecting into authentication.
+The marketing surface uses a warm off-white canvas, forest-green text, sage accents,
+large editorial headings and a small interactive memory example labeled as an
+illustration. Preferences, projects and decisions demonstrate continuity without
+pretending to show live conversations. The existing dashboard visual system stays
+intact. `/integrations` explains actual MCP/OAuth setup and compatibility limits.
+No fabricated customers, performance metrics or universal integration claims.
+Mobile stacks the hero and example; reduced motion, keyboard controls, semantic
+FAQ disclosures and a skip link are supported. Public pages bypass session refresh.
+Sandbox displays a persistent banner and requests search-engine exclusion.
