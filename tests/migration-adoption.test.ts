@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { captureManifest, compareManifests, createReference, migrations, validateManifest } from '../scripts/supabase/migration-audit.mjs';
 
 const bootstrap = '20261004070000';
-const latest = '20261014010000';
+const latest = '20261025120000';
 
 describe('migration adoption safety in disposable PostgreSQL', () => {
-  it('preserves populated native data and existing MCP credentials while applying the two pending migrations', async () => {
+  it('preserves populated native data and existing MCP credentials while applying pending migrations', async () => {
     const db = await createReference(bootstrap);
     try {
       const baselineSchema = await captureManifest(db);

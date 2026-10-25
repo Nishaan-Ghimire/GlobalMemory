@@ -100,7 +100,7 @@ describe("hosted MCP protocol", () => {
       mocks.authenticate.mockRejectedValue(new CredentialError());
       const response = await POST(request(rpc("tools/list")));
       expect(response.status).toBe(401);
-      expect(response.headers.get("www-authenticate")).toBe(`Bearer resource_metadata="https://memory.example/.well-known/oauth-protected-resource/mcp", scope="memory:read"`);
+      expect(response.headers.get("www-authenticate")).toBe(`Bearer resource_metadata="https://memory.example/.well-known/oauth-protected-resource/mcp"`);
     } finally { await first.close(); await second.close(); }
   });
   it("maps domain failures to safe tool errors without leaking exceptions or logs", async () => {

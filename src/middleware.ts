@@ -2,10 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  const publicPage = ["/", "/integrations", "/robots.txt", "/sitemap.xml"].includes(request.nextUrl.pathname);
+  const publicPage = ["/", "/integrations", "/shared-ai-memory", "/robots.txt", "/sitemap.xml", "/opengraph-image"].includes(request.nextUrl.pathname) || /^\/integrations\/(chatgpt|claude|gemini|grok)$/.test(request.nextUrl.pathname);
   // Marketing remains available without Auth configuration or a database round trip.
   const response = publicPage ? NextResponse.next() : await updateSession(request);
-  if (process.env.APP_ENV !== "production") {
+  if (process.env.APP_ENV !== "production" || !publicPage) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   if (request.nextUrl.pathname.startsWith("/oauth/")) {
@@ -21,6 +21,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!mcp(?:/|$)|\\.well-known(?:/|$)|oauth/(?:token|revoke)(?:/|$)|api/health(?:/|$)|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|css|js|woff2?)$).*)",
+    "/((?!mcp(?:/|$)|\\.well-known(?:/|$)|oauth/(?:token|revoke|register)(?:/|$)|api/health(?:/|$)|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|css|js|woff2?)$).*)",
   ],
 };

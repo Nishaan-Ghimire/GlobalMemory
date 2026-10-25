@@ -32,7 +32,9 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   try { config = getMcpConfig(); }
   catch { return rpcError(503, -32603, "MCP endpoint is not configured", { "Cache-Control": "no-store" }); }
 
-  const challenge = `Bearer resource_metadata="${config.endpoint.origin}/.well-known/oauth-protected-resource/mcp", scope="memory:read"`;
+  // Let clients discover both supported scopes so consent can offer a choice.
+  // Advertising read-only here made clients such as Claude request only reads.
+  const challenge = `Bearer resource_metadata="${config.endpoint.origin}/.well-known/oauth-protected-resource/mcp"`;
   const headers = new Headers({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", Vary: "Origin" });
   const finish = (response: Response) => {
     headers.forEach((value, key) => response.headers.set(key, value));

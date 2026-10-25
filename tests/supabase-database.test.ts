@@ -134,6 +134,21 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
   }
   const refresh = (token:string, scopes: string[] | null = null) => rpc<Tokens>("oauth_exchange", "'refresh_token',$1,'chatgpt',$2,NULL,NULL,$3::text[]", [token,resource,scopes]);
   const validate = (token:string,audience = resource) => rpc("oauth_validate_token", "$1,$2", [token,audience]);
+  it("supports longer registered public client IDs while enforcing approved read and write permissions", async () => {
+    const registeredId = "gmd_"+"x".repeat(500);
+    for (const permission of ["read","read_write"]) {
+      await actAs(user);
+      const code = await rpc<string>("oauth_authorize", "$1::uuid,NULL,$2,$3,'Custom: Test','https://client.example/callback',$4,$5,$6", [workspace,permission,registeredId,resource,challenge,createHash("sha256").update(randomUUID()).digest("hex")]);
+      await actAs(null);
+      const tokens = await rpc<Tokens>("oauth_exchange", "'authorization_code',$1,$2,$3,'https://client.example/callback',$4", [code,registeredId,resource,verifier]);
+      expect(tokens.scope).toBe(permission === "read" ? "memory:read" : "memory:read memory:write");
+      const write = () => rpc("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({type:"preference",content:"Registered client proposal"})]);
+      if (permission === "read") await expect(write()).rejects.toMatchObject({code:"PT403"});
+      else expect(await write()).toMatchObject({status:"proposed"});
+      const rotated = await rpc<Tokens>("oauth_exchange", "'refresh_token',$1,$2,$3",[tokens.refresh_token,registeredId,resource]);
+      expect(await validate(rotated.access_token)).toBe(true);
+    }
+  });
   it("issues hash-only, audience-bound OAuth tokens with scoped proposed writes and isolated reads", async () => {
     const project = (await db.query<{id:string}>("INSERT INTO public.project(workspace_id,name) VALUES ($1,'OAuth project') RETURNING id", [workspace])).rows[0]!;
     const general = await memory();

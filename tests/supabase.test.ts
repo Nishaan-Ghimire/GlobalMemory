@@ -128,10 +128,16 @@ describe("public marketing and environment isolation", () => {
     }
     expect(mocks.server).not.toHaveBeenCalled();
   });
-  it("still refreshes auth for protected routes and permits production indexing", async () => {
+  it("refreshes auth and excludes protected routes while permitting public production guides", async () => {
     vi.stubEnv("APP_ENV", "production");
     const response = await middleware(new NextRequest("https://globalmemory.io/dashboard"));
     expect(mocks.claims).toHaveBeenCalledOnce();
-    expect(response.headers.has("X-Robots-Tag")).toBe(false);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    mocks.claims.mockClear();
+    for (const path of ["/", "/integrations/claude", "/integrations/gemini", "/integrations/grok", "/shared-ai-memory"]) {
+      const page = await middleware(new NextRequest("https://globalmemory.io"+path));
+      expect(page.headers.has("X-Robots-Tag")).toBe(false);
+    }
+    expect(mocks.claims).not.toHaveBeenCalled();
   });
 });
