@@ -23,7 +23,9 @@ Data API access.
    public Supabase environment variables. Add a server-only `OAUTH_COOKIE_SECRET`
    generated with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
    Store it in Vercel's environment settings, not source control. Rotating it
-   invalidates pending consent cookies, not already issued OAuth tokens.
+   invalidates pending consent cookies and signed dynamic client registrations.
+   Existing access tokens remain valid until expiry/revocation; dynamically
+   registered clients must re-register before refreshing or reconnecting.
 3. Add `OAUTH_CLIENTS` as a JSON array of explicitly registered **public** clients.
    For ChatGPT, this is an example:
 
@@ -35,8 +37,9 @@ Data API access.
    server advertises issuer identification and returns `iss` on approval and
    denial, supporting ChatGPT's stable callback mode. If ChatGPT shows another
    callback URI, register that exact URI instead. There are no wildcards,
-   fragment callbacks, client secrets, or open dynamic client registration.
-   Each additional client needs its own id/name/exact redirect list.
+   fragment callbacks or client secrets. Predefined clients keep their exact
+   redirect lists. Compatible hosts can also register a public client through
+   `/oauth/register`, described below.
 4. Deploy this branch on Vercel. The public origin from `MCP_PUBLIC_URL` is also
    the OAuth issuer. Use the same origin for authorization, sign-in and consent;
    first-party cookies cannot span the old and new domain. Keep exact Supabase
@@ -172,3 +175,40 @@ documents PKCE, resource binding, predefined clients and issuer identification.
 currently states that custom scopes are unsupported and OAuth tokens have normal
 user-data access; this implementation keeps scoped assistant capabilities apart
 from that session-token surface.
+
+## Assistant permission parity and public registration · 2026-10-25
+
+The initial MCP challenge now points to protected-resource metadata without
+forcing `memory:read`. Compatible clients discover both supported scopes. When
+an authorization request omits scope (or sends an empty scope), consent offers
+Read only and Read and propose changes, with Read only selected by default.
+Explicit `memory:read` requests cannot acquire write scope. Existing grants are
+unchanged: reconnect to select a new permission. Token refresh cannot expand one.
+
+`POST /oauth/register` implements limited RFC 7591 public-client registration.
+It accepts JSON, one exact HTTPS redirect (up to 256 characters), the code grant,
+and token authentication `none`; confidential clients and non-HTTPS redirects
+are rejected. No callback or metadata URL is fetched. Registration returns signed,
+immutable public metadata as a client ID, not a token or data permission. The
+consent page labels registered names as unverified and displays the callback
+host. Signed IDs use a separate HMAC message domain from consent cookies. They
+remain valid until the signing secret rotates; rotating that secret invalidates
+these registrations and their refresh flow. Re-register and reconnect afterward.
+Do not rotate the existing secret merely to deploy this feature.
+
+The new additive migration widens the private grant client-ID constraint from
+128 to 1024 characters; no grant, connection, token or memory is rewritten.
+Predefined ChatGPT/Claude clients continue to work. Registration has a 4 KiB
+streamed request cap, a ten-second body deadline and a shared process-local rate
+bucket; ingress limits are still needed for distributed abuse control.
+
+Gemini and Grok can use automatic registration where supported. If a host
+requires a provided client, each public setup guide offers a form for the exact
+callback shown by that host. No guessed callbacks or shared client secrets are
+needed. Account eligibility and real host behavior still require manual testing.
+The public-client flow does not support a host that insists on a client secret.
+
+Resource parameters remain mandatory and exact in authorization/token requests;
+PKCE S256, CSRF, consent nonces, workspace/project checks and token replay
+defenses remain enforced. The consent page uses same-origin referrer policy for
+its native POST; other OAuth navigation uses no-referrer.

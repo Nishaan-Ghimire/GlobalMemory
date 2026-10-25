@@ -3,8 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://globalmemory.io"),
-  title: "Global Memory",
-  description: "Shared context, independent of your assistant.",
+  title: "GlobalMemory — Shared AI memory",
+  description: "Shared memory for AI assistants. Reuse approved preferences and project decisions across ChatGPT, Claude and compatible MCP clients.",
+  openGraph: {type:"website",siteName:"GlobalMemory",locale:"en_US",images:[{url:"/opengraph-image",width:1200,height:630,alt:"GlobalMemory — Shared memory for your AI assistants"}]},
+  twitter: {card:"summary_large_image",images:["/opengraph-image"]},
 };
 
 export default function RootLayout({

@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { getOAuthClient, getOAuthConfig, OAuthError, parseScopes } from "./config";
+import { getOAuthClient, getOAuthConfig, OAuthError, parseScopes, oauthScopes } from "./config";
 
 export const intentCookie = "gm_oauth_consent";
 const intentSchema = z.object({ clientId: z.string(), redirectUri: z.string(), resource: z.string(),
@@ -22,7 +22,10 @@ export function authorizationIntent(params: URLSearchParams): OAuthIntent {
   if (!client.redirectUris.includes(redirectUri) || resource !== getOAuthConfig().endpoint.href ||
       params.get("response_type") !== "code" || params.get("code_challenge_method") !== "S256" ||
       !/^[A-Za-z0-9_-]{43}$/.test(challenge) || state.length > 1024) throw new OAuthError("invalid_request");
-  return { clientId: client.id, redirectUri, resource, challenge, state, scopes: parseScopes(params.get("scope")),
+  // Scope omission offers both choices; the consent form still defaults to read.
+  // Explicit read-only requests never acquire a write option.
+  const requestedScope = params.get("scope");
+  return { clientId: client.id, redirectUri, resource, challenge, state, scopes: requestedScope?.trim() ? parseScopes(requestedScope) : [...oauthScopes],
     nonce: randomBytes(32).toString("base64url"), expires: Date.now() + 10 * 60 * 1000 };
 }
 export function signIntent(intent: OAuthIntent) {

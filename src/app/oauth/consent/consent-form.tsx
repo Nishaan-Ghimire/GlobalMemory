@@ -11,6 +11,7 @@ export function ConsentForm({ choices,nonce,allowWrite }: { choices:Choice[]; no
     <label>Workspace<select name="workspaceId" value={workspace} onChange={(event) => setWorkspace(event.target.value)} required>
       {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
     </select></label>
+    {!allowWrite && <p className="field-hint">This assistant explicitly requested read-only access. To propose memories, reconnect with scopes memory:read memory:write in the assistant’s OAuth settings.</p>}
     <label>Project<select name="projectId" key={workspace} defaultValue="">
       <option value="">All projects in this workspace</option>
       {selected?.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
