@@ -36,8 +36,8 @@ retention policy. Use voluntary feedback to find the biggest activation failure.
 
 Prepare a short demo, accurate client setup guides, a changelog and a public status
 surface before broader promotion. Outreach, posts and emails require explicit
-owner authorization; no messages are sent by this plan. Do not claim native GLM
-or Gemini-web support, universal account compatibility, or approved marketplace
+owner authorization; no messages are sent by this plan. Do not claim verified GLM
+or Gemini-web integration, universal account compatibility, or approved marketplace
 listings until verified.
 
 ### Later open-source milestone
@@ -61,8 +61,10 @@ must never ship with source. No license has been selected on the owner's behalf.
   metadata return 200; unauthenticated MCP returns 401.
 - Private plugin package source is in `plugins/globalmemory-sandbox`. Saved to the
   owner's account on October 25: plugin `plugins_6adcfb2d093c81918e6f9797e6426664`,
-  release `pluginrel_6adcfb2f60bc8191ab7eba307ef50ad0`. Installation and OAuth linking
-  remain user acceptance steps; there is no public listing.
+  release `pluginrel_6adcfb2f60bc8191ab7eba307ef50ad0`. Desktop installation is reported
+  by the owner. A separate ChatGPT web MCP connection was successfully tested by
+  the owner, including memory submissions. Claude account linking remains pending.
+  There is no public listing. See [connection diagnosis](plugin-connection-check.md).
   https://chatgpt.com/plugins/plugins_6adcfb2d093c81918e6f9797e6426664
 - GitHub refused protected branches on this private repository's current plan.
   A production environment update containing self-review allowance was rejected
