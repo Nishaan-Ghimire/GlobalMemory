@@ -5,26 +5,27 @@ import { MarketingHeader, MarketingFooter } from "@/components/marketing/shell";
 import "./marketing.css";
 
 export const metadata: Metadata = {
-  title: "GlobalMemory — Your context. Every assistant.",
-  description: "Keep your preferences, project decisions and useful context in one place. Connect AI assistants to a shared memory you control.",
+  title: "GlobalMemory — Shared memory for ChatGPT, Claude and AI assistants",
+  description: "Share approved preferences and project decisions across ChatGPT, Claude and MCP-compatible assistants. Choose permissions and keep control of your AI memory.",
   alternates: { canonical: "https://globalmemory.io" },
-  openGraph: { title: "Your context. Every assistant.", description: "One home for the things your AI should remember.", url: "https://globalmemory.io", siteName: "GlobalMemory", type: "website" },
+  openGraph: { title: "Your context. Every assistant.", description: "One home for the things your AI should remember.", url: "https://globalmemory.io", siteName: "GlobalMemory", type: "website", images:["/opengraph-image"] },
 };
 const questions = [
   ["Does this copy my entire chat history?", "No. GlobalMemory stores the memories you add and the suggestions you approve. It does not automatically import private conversations or synchronize the built-in memory of another AI service."],
   ["Can I use different accounts and assistants?", "Yes. Connect each supported assistant account to the same GlobalMemory workspace. Each connection has its own permissions and can be revoked independently. Your accounts at other AI services stay separate."],
-  ["Which assistants can I connect?", "GlobalMemory provides a remote MCP endpoint with OAuth and a local MCP adapter. Setup guides are available for ChatGPT and Claude; hosted end-to-end verification is still in progress. Gemini CLI and other MCP clients can use the adapter. Gemini web and GLM integrations are planned, not available native integrations."],
+  ["Which assistants can I connect?", "GlobalMemory provides a remote MCP endpoint with OAuth and a local MCP adapter. ChatGPT and Claude shared-memory retrieval has been tested in sandbox. Setup guides and automatic OAuth registration are available for Gemini and Grok, with real account tests pending. Gemini CLI and other compatible MCP clients can use the adapter. Account eligibility and client support vary."],
   ["What can an assistant change?", "Read-only connections can retrieve permitted memories. With write access, assistants can propose new memories and edits for your review, and archive permitted memories. Project restrictions limit access while allowing shared workspace context."],
   ["Will I be able to self-host?", "That is the plan. We intend to release an open-source version for builders who want to run their own instance. The public release, license and supported self-hosting package are not available yet."],
 ];
 export default function HomePage() {
   return <div className="marketing">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://globalmemory.io/#organization",name:"GlobalMemory",url:"https://globalmemory.io"},{"@type":"WebSite","@id":"https://globalmemory.io/#website",name:"GlobalMemory",url:"https://globalmemory.io",publisher:{"@id":"https://globalmemory.io/#organization"}},{"@type":"SoftwareApplication",name:"GlobalMemory",applicationCategory:"ProductivityApplication",operatingSystem:"Web",url:"https://globalmemory.io",description:"Shared AI memory for approved preferences and project decisions, accessed through scoped MCP connections."},{"@type":"FAQPage",mainEntity:questions.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]}).replace(/</g,"\\u003c")}} />
     <MarketingHeader />
     <main id="main-content">
       <section className="landing-hero marketing-width">
         <div className="hero-copy"><span className="release-label"><span /> Early access · In development</span>
           <h1>Your context.<br /><span>Every assistant.</span></h1>
-          <p className="hero-description">You shouldn’t have to introduce yourself every time you switch AI. Give your preferences, projects and decisions a home that travels with you.</p>
+          <p className="hero-description">Shared AI memory for ChatGPT, Claude and compatible assistants. Give your preferences, projects and decisions a home that travels with you.</p>
           <div className="marketing-actions"><Link className="marketing-button primary" href="/sign-up">Create your memory <span aria-hidden="true">↗</span></Link><a className="marketing-button secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
           <p className="hero-note">One workspace. Separate connections. You stay in control.</p>
         </div>
