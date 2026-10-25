@@ -22,6 +22,7 @@ export default async function ConsentPage() {
   })));
   return <AuthFrame title={`Connect ${client.name}`} description="Choose what this assistant can access in Global Memory.">
     <p className="field-hint">Signed in as {user.email}. After approval, you’ll return to {new URL(intent.redirectUri).host}.</p>
+    {client.id.startsWith("gmd_") && <p className="field-hint">This custom app’s name is supplied by its operator and is not verified by GlobalMemory. Check the return address above before allowing access.</p>}
     <ConsentForm choices={choices} nonce={intent.nonce} allowWrite={intent.scopes.includes("memory:write")} />
   </AuthFrame>;
 }

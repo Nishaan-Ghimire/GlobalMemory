@@ -4,7 +4,8 @@ vi.mock("next/headers",() => ({ cookies:async () => ({get:mocks.cookie}) }));
 vi.mock("@/server/session",() => ({getCurrentUser:mocks.user}));
 vi.mock("@/lib/db",async (original) => ({ ...await original<typeof import("@/lib/db")>(),getDb:async () => ({rpc:mocks.authorize}) }));
 vi.mock("@supabase/supabase-js",() => ({ createClient:mocks.create }));
-import { getOAuthConfig, OAuthError } from "@/server/oauth/config";
+import { getOAuthConfig, getOAuthClient, registerOAuthClient, OAuthError } from "@/server/oauth/config";
+import { POST as register } from "@/app/oauth/register/route";
 import { authorizationIntent, signIntent, readIntent, intentCookie } from "@/server/oauth/intent";
 import { GET as authorize } from "@/app/oauth/authorize/route";
 import { GET as callback } from "@/app/oauth/callback/route";
@@ -39,7 +40,14 @@ describe("OAuth discovery and authorization",() => {
   it("publishes matching issuer/resource, S256, fixed public clients and scopes",async () => {
     expect(await metadata().json()).toMatchObject({issuer,authorization_endpoint:issuer+"/oauth/authorize",token_endpoint:issuer+"/oauth/token",code_challenge_methods_supported:["S256"],token_endpoint_auth_methods_supported:["none"],authorization_response_iss_parameter_supported:true});
     expect(await resourceMetadata().json()).toMatchObject({resource:issuer+"/mcp",authorization_servers:[issuer],scopes_supported:["memory:read","memory:write"]});
-    expect((await metadata().json()).registration_endpoint).toBeUndefined();
+    expect((await metadata().json()).registration_endpoint).toBe(issuer+"/oauth/register");
+  });
+  it("offers both permissions for omitted scopes without broadening explicit read requests",() => {
+    const params=input();params.delete("scope");
+    expect(authorizationIntent(params).scopes).toEqual(["memory:read","memory:write"]);
+    params.set("scope","");expect(authorizationIntent(params).scopes).toEqual(["memory:read","memory:write"]);
+    params.set("scope","memory:read");expect(authorizationIntent(params).scopes).toEqual(["memory:read"]);
+    params.delete("resource");expect(() => authorizationIntent(params)).toThrow(OAuthError);
   });
   it("starts a signed, expiring, HttpOnly consent flow without redirecting to the client yet",async () => {
     const response=await authorize(new Request(issuer+"/oauth/authorize?"+input()));
@@ -75,6 +83,50 @@ describe("OAuth discovery and authorization",() => {
     expect((await callback()).headers.get("location")).toBe(issuer+"/sign-in?next=%2Foauth%2Fcallback");
     const response=await callback();expect(response.headers.get("location")).toBe(issuer+"/oauth/consent");
     expect(response.headers.get("set-cookie")).toContain(intentCookie);
+  });
+});
+
+describe("public MCP client registration",() => {
+  const body = () => ({client_name:"Gemini test",redirect_uris:["https://gemini.google.com/example/callback"],token_endpoint_auth_method:"none"});
+  const request = (value:unknown) => new Request(issuer+"/oauth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(value)});
+  it("registers immutable public metadata without issuing secrets or granting memory access",async () => {
+    const response=await register(request(body()));expect(response.status).toBe(201);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const result=await response.json();
+    expect(result).toMatchObject({token_endpoint_auth_method:"none",scope:"memory:read memory:write"});
+    expect(result.client_secret).toBeUndefined();expect(result.access_token).toBeUndefined();
+    expect(getOAuthClient(result.client_id)).toEqual({id:result.client_id,name:"Custom: Gemini test",redirectUris:body().redirect_uris});
+    const params=input();params.set("client_id",result.client_id);params.set("redirect_uri",body().redirect_uris[0]!);
+    expect(readIntent(signIntent(authorizationIntent(params))).clientId).toBe(result.client_id);
+    expect(mocks.authorize).not.toHaveBeenCalled();expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("rejects tampering, callback substitution, insecure callbacks and unsupported client authentication",async () => {
+    const registered=registerOAuthClient(body());
+    expect(() => getOAuthClient(registered.client_id+"x")).toThrow(OAuthError);
+    const parts=registered.client_id.split(".");
+    expect(() => getOAuthClient("gmd_"+Buffer.from(JSON.stringify(["Grok","https://evil.example/callback"])).toString("base64url")+"."+parts[1])).toThrow(OAuthError);
+    const params=input();params.set("client_id",registered.client_id);params.set("redirect_uri","https://evil.example/callback");
+    expect(() => authorizationIntent(params)).toThrow(OAuthError);
+    for (const uri of ["http://evil.example/callback","https://user:secret@example.com/callback","https://example.com/callback#fragment"]) {
+      expect((await register(request({...body(),redirect_uris:[uri]}))).status).toBe(400);
+    }
+    expect((await register(request({...body(),token_endpoint_auth_method:"client_secret_post"}))).status).toBe(400);
+    expect((await register(request({...body(),redirect_uris:["https://a.example/","https://b.example/"]}))).status).toBe(400);
+    vi.stubEnv("OAUTH_COOKIE_SECRET","t".repeat(43));expect(() => getOAuthClient(registered.client_id)).toThrow(OAuthError);
+  });
+  it("exchanges and refreshes registered clients with the original exact client/resource bindings",async () => {
+    const registered=registerOAuthClient(body());const form=codeForm();
+    form.set("client_id",registered.client_id);form.set("redirect_uri",body().redirect_uris[0]!);
+    expect((await token(formRequest("/oauth/token",form))).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith("oauth_exchange",expect.objectContaining({p_client_id:registered.client_id}));
+    const refreshForm=new URLSearchParams({client_id:registered.client_id,resource:issuer+"/mcp",grant_type:"refresh_token",refresh_token:"test"});
+    expect((await token(formRequest("/oauth/token",refreshForm))).status).toBe(200);
+    form.set("redirect_uri","https://evil.example/callback");expect((await token(formRequest("/oauth/token",form))).status).toBe(400);
+  });
+  it("bounds and rate limits anonymous registration requests",async () => {
+    expect((await register(request({...body(),padding:"x".repeat(5000)}))).status).toBe(413);
+    for(let i=0;i<59;i++) await register(request(body()));
+    expect((await register(request(body()))).status).toBe(429);
   });
 });
 
