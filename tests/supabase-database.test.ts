@@ -265,7 +265,7 @@ describe("workspace memory review configuration", () => {
   }
   it("defaults new workspaces to selective review and restricts configuration to owners", async () => {
     await actAs(other);
-    expect((await db.query<{memory_review_mode:string}>("SELECT memory_review_mode FROM public.workspace WHERE id=$1", [otherWorkspace])).rows[0].memory_review_mode).toBe("review_sensitive");
+    expect((await db.query<{memory_review_mode:string}>("SELECT memory_review_mode FROM public.workspace WHERE id=$1", [otherWorkspace])).rows[0]?.memory_review_mode).toBe("review_sensitive");
     await expect(configure("accept_all")).rejects.toMatchObject({ code: "PT403" });
     await db.exec("RESET ROLE");
     await db.query("INSERT INTO public.membership(user_id,workspace_id,role) VALUES ($1,$2,'MEMBER')", [other, workspace]);
