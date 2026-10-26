@@ -52,7 +52,7 @@ try {
   const isolated = await mcp(other.secret,'tools/call',{name:'get_memory',arguments:{memoryId:memory.id}});
   assert.equal(isolated.body.result.isError,true);
   stage = 'read-only write denial and proposed writes';
-  const input = {type:'fact',content:'Sandbox synthetic proposal for smoke verification.'};
+  const input = {type:'fact',content:'Sandbox synthetic proposal for smoke verification.',reviewReason:'ambiguous'};
   const denied = await mcp(reader.secret,'tools/call',{name:'save_memory',arguments:input});
   assert.equal(denied.body.result.isError,true);
   const saved = await mcp(writer.secret,'tools/call',{name:'save_memory',arguments:input});
@@ -63,10 +63,19 @@ try {
   unwrap(await a.rpc('memory_write',{p_workspace_id:workspace,p_memory_id:proposed.id,p_expected_version:proposed.version,p_operation:'update',p_input:{status:'confirmed'}}));
   const shared = await mcp(reader.secret,'tools/call',{name:'search_memory',arguments:{query:'Sandbox synthetic proposal'}});
   assert.ok(JSON.stringify(shared.body.result).includes(input.content));
-  stage = 'immediate revocation';
+  stage = 'workspace review configuration';
+  assert.equal(unwrap(await a.from('workspace').select('memory_review_mode').eq('id',workspace).single()).memory_review_mode,'review_sensitive');
+  const routine = {type:'preference',content:'Use short paragraphs for synthetic examples.'};
+  const resultMemory = result => result.body.result.structuredContent ?? JSON.parse(result.body.result.content[0].text);
+  assert.equal(resultMemory(await mcp(writer.secret,'tools/call',{name:'save_memory',arguments:routine})).status,'confirmed');
+  unwrap(await a.rpc('configure_workspace',{p_workspace_id:workspace,p_name:'Synthetic smoke workspace',p_memory_review_mode:'review_all'}));
+  assert.equal(resultMemory(await mcp(writer.secret,'tools/call',{name:'save_memory',arguments:routine})).status,'proposed');
+  unwrap(await a.rpc('configure_workspace',{p_workspace_id:workspace,p_name:'Synthetic smoke workspace',p_memory_review_mode:'accept_all'}));
+  assert.equal(resultMemory(await mcp(writer.secret,'tools/call',{name:'save_memory',arguments:input})).status,'confirmed');
+    stage = 'immediate revocation';
   unwrap(await a.rpc('revoke_connection',{p_workspace_id:workspace,p_connection_id:writer.connection.id}));
   assert.equal((await mcp(writer.secret,'tools/list')).status,401);
-  console.log('PASS: sandbox Auth sessions, workspace isolation, six hosted MCP tools, shared retrieval, proposed writes, review, read-only denial and revocation.');
+  console.log('PASS: sandbox Auth sessions, workspace isolation, six hosted MCP tools, shared retrieval, proposed writes, all three review modes, read-only denial and revocation.');
 } catch {
   console.error(`FAIL: ${stage}. No credentials or memory payloads logged.`); process.exitCode=1;
 } finally {

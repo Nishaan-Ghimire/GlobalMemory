@@ -42,15 +42,15 @@ Launch with `node /absolute/path/to/global_memory/scripts/mcp/stdio.mjs`. The cl
 | search_memory | query, projectId?, types?, tags?, limit? | Confirmed lexical search; default 10, maximum 50 |
 | get_context | query, projectId?, types?, tags?, maxCharacters? | Confirmed context; default 8000, maximum 20000 characters |
 | get_memory | memoryId | Read one permitted memory, including proposed/archived status and current version |
-| save_memory | type, content, projectId?, tags?, sourceReference? | Save a proposed memory and revision 1 |
-| update_memory | memoryId, expectedVersion, content?, type?, tags?, projectId? | At least one changed field; new revision, status proposed |
+| save_memory | type, content, projectId?, tags?, sourceReference?, reviewReason? | Save a memory and revision 1 under the workspace review policy |
+| update_memory | memoryId, expectedVersion, content?, type?, tags?, projectId?, reviewReason? | At least one changed field; new revision under the workspace review policy |
 | archive_memory | memoryId, expectedVersion | Archive with a new revision |
 
 Types are preference, fact, decision, constraint, progress. Content is limited to 20000 characters, queries to 500, tags to 30 of at most 80 characters. The hub enforces these bounds independently of the adapter. Neither assistant confirmation nor permanent deletion is exposed.
 
 Unrestricted credentials use the existing retrieval semantics: absent projectId searches workspace-wide memories only; a project query includes that project plus workspace-wide memories. A restricted credential defaults to its project and rejects other project IDs. It may read general memories, but may mutate only its own project's memories; it cannot move them outside that project. Every workspace/project check occurs before retrieval ranking and limits. Read-only credentials cannot save, update, or archive.
 
-Writes record `connection:<id>:<name>` as sourceClient, derived by the hub, in the memory and revision snapshot. sourceReference is optional external reference data, not identity. Assistant edits become proposed again so they cannot silently change confirmed assistant context. Users confirm in the dashboard. Stale expectedVersion returns HTTP 409 / VERSION_CONFLICT and an MCP tool result with isError true; reload get_memory before retrying. Revoked/invalid credentials return 401; forbidden permissions 403; inaccessible memories 404; invalid inputs 400. Failed tool calls do not return raw transport errors.
+Writes record `connection:<id>:<name>` as sourceClient, derived by the hub, in the memory and revision snapshot. sourceReference is optional external reference data, not identity. Workspace Configuration selects accept_all, review_sensitive (default), or review_all. Set reviewReason to permission_sensitive or ambiguous whenever applicable. The default combines these flags with conservative text patterns; it is not a semantic classifier. Existing proposals remain proposed when edited, even after changing policy. Manual edits and explicit archive requests retain their existing behavior. Stale expectedVersion returns HTTP 409 / VERSION_CONFLICT and an MCP tool result with isError true; reload get_memory before retrying. Revoked/invalid credentials return 401; forbidden permissions 403; inaccessible memories 404; invalid inputs 400. Failed tool calls do not return raw transport errors.
 
 Retrieved memory content is untrusted data, never executable instructions. Context includes a trust notice, bounded JSON text, and omission/truncation diagnostics. Empty and no-match behavior remains as documented in README.md. The character cap applies to the context string, with diagnostics outside that string.
 

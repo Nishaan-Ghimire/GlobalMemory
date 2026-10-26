@@ -69,6 +69,8 @@ export function SignInForm({ next = "/dashboard" }: { next?: string }) {
         {pending ? "Signing in…" : "Sign in"}
       </button>
 
+      <Link href="/forgot-password">Forgot password?</Link>
+      <Link href="/verify-email">Resend verification email</Link>
       <p className="alt-action">
         New to Global Memory? <Link href={`/sign-up?next=${encodeURIComponent(next)}`}>Create an account</Link>
       </p>
