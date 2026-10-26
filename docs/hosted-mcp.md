@@ -26,8 +26,8 @@ invoke the existing Supabase assistant service directly.
   provides CORS preflight; it does not require a bearer credential.
 - The six tools and their permission/project/proposal semantics are listed in
   [mcp.md](mcp.md). Connection scope is derived from the credential, never tool
-  arguments. Read-only connections cannot write. Writes remain proposed until
-  reviewed in the dashboard. Tool RPCs revalidate scope inside the transaction,
+  arguments. Read-only connections cannot write. Saves and edits follow the owner-selected workspace review policy.
+  Sensitive or ambiguous content needs review by default. Tool RPCs revalidate scope inside the transaction,
   including revocation between discovery and invocation.
 
 This transport accepts existing static credentials and scoped OAuth access tokens.

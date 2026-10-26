@@ -44,7 +44,7 @@ describe("Supabase Auth/session guards", () => {
   it("fails closed on missing/invalid codes, OTP failures and unsupported verification types", async () => {
     mocks.exchange.mockResolvedValue({ error: new Error("expired") });
     expect((await callback(new Request("https://hub.example/auth/callback?code=bad"))).headers.get("location")).toBe("https://hub.example/auth/error");
-    expect((await confirm(new Request("https://hub.example/auth/confirm?token_hash=secret&type=recovery"))).headers.get("location")).toBe("https://hub.example/auth/error");
+    expect((await confirm(new Request("https://hub.example/auth/confirm?token_hash=secret&type=unsupported"))).headers.get("location")).toBe("https://hub.example/auth/error");
     expect(mocks.otp).not.toHaveBeenCalled();
     mocks.otp.mockResolvedValue({ error: new Error("expired") });
     expect((await confirm(new Request("https://hub.example/auth/confirm?token_hash=bad&type=email"))).headers.get("location")).toBe("https://hub.example/auth/error");
@@ -53,4 +53,15 @@ describe("Supabase Auth/session guards", () => {
     for (const next of [null,"https://evil.example","//evil.example","/\\evil.example","/\nevil","javascript:alert(1)"]) expect(safeNextPath(next)).toBe("/dashboard");
     expect(safeNextPath("/dashboard/w/example?view=memory")).toBe("/dashboard/w/example?view=memory");
   });
+});
+
+it("routes verified recovery links to reset and handles expired recovery tokens", async () => {
+  const response = await confirm(new Request("https://hub.example/auth/confirm?token_hash=recovery&type=recovery&next=https://evil.example"));
+  expect(mocks.otp).toHaveBeenCalledWith({ token_hash: "recovery", type: "recovery" });
+  expect(response.headers.get("location")).toBe("https://hub.example/reset-password");
+  mocks.otp.mockResolvedValue({ error: new Error("expired") });
+  expect((await confirm(new Request("https://hub.example/auth/confirm?token_hash=expired&type=recovery"))).headers.get("location")).toBe("https://hub.example/auth/error");
+});
+it("routes PKCE recovery callbacks to reset password", async () => {
+  expect((await callback(new Request("https://hub.example/auth/callback?code=recovery&next=/reset-password"))).headers.get("location")).toBe("https://hub.example/reset-password");
 });

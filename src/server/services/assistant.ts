@@ -9,6 +9,7 @@ import { memoryTypes, validateMemoryInput } from "./memory-input";
 
 const projectId = z.string().min(1).nullable().optional();
 const type = z.enum(memoryTypes);
+const reviewReason = z.enum(["permission_sensitive", "ambiguous"]).optional();
 const content = z.string().trim().min(1).max(20000);
 const tags = z.array(z.string().trim().min(1).max(80)).max(30).optional();
 const search = { query: z.string().trim().max(500), projectId: z.string().min(1).optional(), types: z.array(type).max(5).optional(), tags };
@@ -18,8 +19,8 @@ const schemas = {
   search_memory: z.object({ ...search, limit: z.number().int().positive().optional() }).strict(),
   get_context: z.object({ ...search, maxCharacters: z.number().int().nonnegative().optional() }).strict(),
   get_memory: z.object(identity).strict(),
-  save_memory: z.object({ projectId, type, content, tags, sourceReference: z.string().max(2000).nullable().optional() }).strict(),
-  update_memory: z.object({ ...identity, expectedVersion, projectId, type: type.optional(), content: content.optional(), tags }).strict(),
+  save_memory: z.object({ projectId, type, content, tags, reviewReason, sourceReference: z.string().max(2000).nullable().optional() }).strict(),
+  update_memory: z.object({ ...identity, expectedVersion, projectId, type: type.optional(), content: content.optional(), tags, reviewReason }).strict(),
   archive_memory: z.object({ ...identity, expectedVersion }).strict(),
 };
 export type AssistantTool = keyof typeof schemas;

@@ -34,6 +34,7 @@ beforeEach(async () => {
   workspace = rows.find((r) => r.created_by_id === user)!.id;
   otherWorkspace = rows.find((r) => r.created_by_id === other)!.id;
   await actAs(user);
+  await rpc("configure_workspace", "$1::uuid,'Test workspace','review_all'", [workspace]);
 });
 afterAll(async () => { await db.close(); });
 
@@ -252,5 +253,59 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     await db.exec("RESET ROLE"); await db.query("UPDATE memory_hub_private.import_preview SET expires_at=now()-interval '1 minute' WHERE token=$1", [second.previewToken]);
     await actAs(user); await expect(rpc("apply_import", "$1::uuid,$2::jsonb,$3::uuid", [workspace, doc, second.previewToken])).rejects.toMatchObject({ code: "PT400" });
     expect((await db.query("SELECT * FROM public.memory")).rows).toHaveLength(1);
+  });
+});
+
+describe("workspace memory review configuration", () => {
+  const configure = (mode: string, id = workspace) => rpc("configure_workspace", "$1::uuid,'My workspace',$2", [id, mode]);
+  async function assistant() {
+    const credential = await rpc<{ secret: string }>("create_connection", "$1::uuid,'Policy test',NULL,'read_write'", [workspace]);
+    await actAs(null);
+    return (input: Record<string, unknown>, tool = "save_memory") => rpc<{ id: string; version: number; status: string }>("assistant_tool", "$1,$2,$3::jsonb", [credential.secret, tool, JSON.stringify(input)]);
+  }
+  it("defaults new workspaces to selective review and restricts configuration to owners", async () => {
+    await actAs(other);
+    expect((await db.query<{memory_review_mode:string}>("SELECT memory_review_mode FROM public.workspace WHERE id=$1", [otherWorkspace])).rows[0]?.memory_review_mode).toBe("review_sensitive");
+    await expect(configure("accept_all")).rejects.toMatchObject({ code: "PT403" });
+    await db.exec("RESET ROLE");
+    await db.query("INSERT INTO public.membership(user_id,workspace_id,role) VALUES ($1,$2,'MEMBER')", [other, workspace]);
+    await actAs(other); await expect(configure("accept_all")).rejects.toMatchObject({ code: "PT403" });
+    await actAs(user); await expect(configure("invalid")).rejects.toMatchObject({ code: "PT400" });
+  });
+  it("automatically confirms routine saves and edits but reviews sensitive or uncertain content", async () => {
+    await configure("review_sensitive"); const call = await assistant();
+    const saved = await call({ type: "preference", content: "Use short paragraphs" });
+    expect(saved.status).toBe("confirmed");
+    expect((await call({ memoryId: saved.id, expectedVersion: 1, content: "Use concise paragraphs" }, "update_memory")).status).toBe("confirmed");
+    for (const input of [{ content: "Ask me for permission before sharing" }, { content: "Maybe use this preference" }, { content: "Routine looking text", reviewReason: "permission_sensitive" }, { content: "Conflicting preferences", reviewReason: "ambiguous" }]) {
+      expect((await call({ type: "fact", ...input })).status).toBe("proposed");
+    }
+    expect((await call({ memoryId: saved.id, expectedVersion: 2, content: "Never share private data" }, "update_memory")).status).toBe("proposed");
+    await expect(call({ type: "fact", content: "test", status: "confirmed" })).rejects.toMatchObject({ code: "PT400" });
+    await expect(call({ type: "fact", content: "test", reviewReason: "safe" })).rejects.toMatchObject({ code: "PT400" });
+  });
+  it("accepts sensitive content in accept-all and leaves every new write proposed in review-all", async () => {
+    await configure("accept_all"); let call = await assistant();
+    const saved = await call({ type: "fact", content: "Private preference", reviewReason: "permission_sensitive" });
+    expect(saved.status).toBe("confirmed");
+    await actAs(user); await configure("review_all"); call = await assistant();
+    expect((await call({ type: "fact", content: "Routine preference" })).status).toBe("proposed");
+    expect((await call({ memoryId: saved.id, expectedVersion: 1, content: "Routine edit" }, "update_memory")).status).toBe("proposed");
+  });
+  it("applies selective review to OAuth writes as well as API keys", async () => {
+    await configure("review_sensitive");
+    const resource = "https://policy.example/mcp";
+    const verifier = "p".repeat(64);
+    const code = await rpc<string>("oauth_authorize", "$1::uuid,NULL,'read_write','policy-client','Policy client','https://client.example/callback',$2,$3,$4", [workspace, resource, createHash("sha256").update(verifier).digest("base64url"), createHash("sha256").update(randomUUID()).digest("hex")]);
+    await actAs(null);
+    const tokens = await rpc<{access_token:string}>("oauth_exchange", "'authorization_code',$1,'policy-client',$2,'https://client.example/callback',$3", [code, resource, verifier]);
+    for (const [content, status] of [["Use short paragraphs", "confirmed"], ["Ask for permission before sharing", "proposed"]]) {
+      expect(await rpc("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [tokens.access_token, resource, JSON.stringify({ type: "preference", content })])).toMatchObject({ status });
+    }
+  });
+  it("keeps existing proposals pending after switching to automatic acceptance", async () => {
+    let call = await assistant(); const saved = await call({ type: "fact", content: "Pending" });
+    await actAs(user); await configure("accept_all"); call = await assistant();
+    expect((await call({ memoryId: saved.id, expectedVersion: 1, content: "Edited pending proposal" }, "update_memory")).status).toBe("proposed");
   });
 });

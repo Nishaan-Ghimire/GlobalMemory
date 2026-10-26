@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
+  ["configuration", "Configuration", "M4 7h16 M4 17h16 M9 4v6 M15 14v6"],
   ["", "Projects", "M3 7h7l2 2h9v11H3V7Z M3 7V4h7l2 3"],
   ["memories", "Memories", "M5 3h14v18H5V3Z M9 7h6 M9 11h6 M9 15h4"],
   ["review", "Review proposals", "M9 12l2 2 4-4 M5 3h14v18H5V3Z"],

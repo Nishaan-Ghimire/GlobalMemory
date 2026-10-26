@@ -18,9 +18,9 @@ export function ConsentForm({ choices,nonce,allowWrite }: { choices:Choice[]; no
     </select><span className="field-hint">A project restriction also allows reading workspace-wide memories.</span></label>
     <label>Permission<select name="permission" defaultValue="read">
       <option value="read">Read only</option>
-      {allowWrite ? <option value="read_write">Read and propose changes</option> : null}
+      {allowWrite ? <option value="read_write">Read and write</option> : null}
     </select></label>
-    <p className="field-hint">Read access includes memories and their current status. Proposed changes need your review before becoming confirmed context. You can revoke access in Connections.</p>
+    <p className="field-hint">Read access includes memories and their current status. Saves and edits follow your workspace review policy, which may accept them automatically or require review. You can revoke access in Connections.</p>
     <button type="submit" name="decision" value="approve" disabled={!workspace} aria-disabled={pending}>{pending ? "Connecting…" : "Allow access"}</button>
     <button type="submit" name="decision" value="deny" className="secondary" aria-disabled={pending} formNoValidate>Cancel</button>
   </form>;
