@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { captureManifest, compareManifests, createReference, migrations, validateManifest } from '../scripts/supabase/migration-audit.mjs';
 
 const bootstrap = '20261004070000';
-const latest = '20261025120000';
+const latest = '20261026120000';
 
 describe('migration adoption safety in disposable PostgreSQL', () => {
   it('preserves populated native data and existing MCP credentials while applying pending migrations', async () => {
@@ -37,7 +37,7 @@ describe('migration adoption safety in disposable PostgreSQL', () => {
         await db.exec(readFileSync(`supabase/migrations/${file}`, 'utf8'));
         await db.query('INSERT INTO supabase_migrations.schema_migrations VALUES ($1,$2)', [file.slice(0,14),file.slice(15,-4)]);
       }
-      for (const [table, rows] of Object.entries(before)) expect((await db.query(`SELECT * FROM ${table} ORDER BY id`)).rows).toEqual(rows);
+      for (const [table, rows] of Object.entries(before)) expect((await db.query(`SELECT * FROM ${table} ORDER BY id`)).rows).toEqual(table === 'public.workspace' ? rows.map(row => ({ ...(row as object), memory_review_mode: 'review_sensitive' })) : rows);
       const expected = await createReference(latest);
       try { expect(compareManifests(await captureManifest(expected), await captureManifest(db))).toEqual([]); }
       finally { await expected.close(); }
@@ -46,7 +46,7 @@ describe('migration adoption safety in disposable PostgreSQL', () => {
       await db.exec('SET ROLE anon');
       expect((await db.query<{valid:boolean}>('SELECT public.authenticate_connection($1) AS valid',[connection.secret])).rows[0]!.valid).toBe(true);
       const result = (await db.query<{value:{status:string;project_id:string}}>("SELECT public.assistant_tool($1,'save_memory',$2::jsonb) AS value", [connection.secret,JSON.stringify({type:'fact',content:'Still works after upgrade'})])).rows[0]!.value;
-      expect(result).toMatchObject({status:'proposed',project_id:project});
+      expect(result).toMatchObject({status:'confirmed',project_id:project});
       for (const table of ['oauth_grant','oauth_access','oauth_refresh']) {
         await expect(db.query(`SELECT * FROM memory_hub_private.${table}`)).rejects.toMatchObject({code:'42501'});
       }

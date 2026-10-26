@@ -69,7 +69,7 @@ applying the migration. Mock auth tests do not substitute for a live Auth check.
   and the [stdio MCP adapter](docs/mcp.md), plus the remote `/mcp` transport.
   Anonymous capability RPCs hash and verify the raw credential and check live
   membership/revocation. Tool execution enforces project/read-write restrictions
-  and forces assistant edits to proposed
+  and applies the workspace memory review policy to assistant saves and edits
   status. Token hashes are not exposed through the Data API.
 - HTTP body limits are 128 KiB (1 MiB for transfer). Basic rate limits are bounded
   and process-local; multi-instance deployments need shared ingress limits.

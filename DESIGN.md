@@ -73,3 +73,7 @@ No fabricated customers, performance metrics or universal integration claims.
 Mobile stacks the hero and example; reduced motion, keyboard controls, semantic
 FAQ disclosures and a skip link are supported. Public pages bypass session refresh.
 Sandbox displays a persistent banner and requests search-engine exclusion.
+
+## Account and configuration · 2026-10-26
+
+Sidebar account links lead to Profile and Settings. Workspace Configuration groups the workspace name, three radio-card review modes, and connection/data management links. Selective review is the default. Sensitive/ambiguous content enters review; routine context saves immediately. Recovery, reset and resend-verification screens reuse AuthFrame. All mutations expose pending, success and error states.

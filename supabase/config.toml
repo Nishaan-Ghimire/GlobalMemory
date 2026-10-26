@@ -15,7 +15,7 @@ port = 54323
 [auth]
 enabled = true
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3000/auth/confirm"]
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3000/auth/confirm", "http://localhost:3000/auth/callback?next=/reset-password", "http://localhost:3000/auth/callback?next=/dashboard/settings"]
 enable_signup = true
 
 [auth.email]
