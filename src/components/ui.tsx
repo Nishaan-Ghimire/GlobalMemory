@@ -1,34 +1,12 @@
 import Link from "next/link";
+import { BrandLogo } from "./brand-logo";
 import type { ReactNode } from "react";
 
 export function Brand({ href = "/dashboard" }: { href?: string }) {
   return (
     <Link href={href} className="brand">
-      <span className="brand-mark" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3"
-            y="3"
-            width="12"
-            height="12"
-            rx="4"
-            stroke="currentColor"
-            strokeWidth="1.7"
-          />
-          <rect
-            x="9"
-            y="9"
-            width="12"
-            height="12"
-            rx="4"
-            stroke="currentColor"
-            strokeWidth="1.7"
-          />
-        </svg>
-      </span>
-      <span>
-        Global Memory<span className="brand-dot">.</span>
-      </span>
+      <BrandLogo />
+      <span className="brand-copy">Global Memory<small>Github for AI memories</small></span>
     </Link>
   );
 }

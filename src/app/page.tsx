@@ -5,7 +5,7 @@ import { MarketingHeader, MarketingFooter } from "@/components/marketing/shell";
 import "./marketing.css";
 
 export const metadata: Metadata = {
-  title: "GlobalMemory — Shared memory for ChatGPT, Claude and AI assistants",
+  title: "GlobalMemory — Github for AI memories",
   description: "Share approved preferences and project decisions across ChatGPT, Claude and MCP-compatible assistants. Choose permissions and keep control of your AI memory.",
   alternates: { canonical: "https://globalmemory.io" },
   openGraph: { title: "Your context. Every assistant.", description: "One home for the things your AI should remember.", url: "https://globalmemory.io", siteName: "GlobalMemory", type: "website", images:["/opengraph-image"] },
@@ -19,14 +19,15 @@ const questions = [
 ];
 export default function HomePage() {
   return <div className="marketing">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://globalmemory.io/#organization",name:"GlobalMemory",url:"https://globalmemory.io"},{"@type":"WebSite","@id":"https://globalmemory.io/#website",name:"GlobalMemory",url:"https://globalmemory.io",publisher:{"@id":"https://globalmemory.io/#organization"}},{"@type":"SoftwareApplication",name:"GlobalMemory",applicationCategory:"ProductivityApplication",operatingSystem:"Web",url:"https://globalmemory.io",description:"Shared AI memory for approved preferences and project decisions, accessed through scoped MCP connections."},{"@type":"FAQPage",mainEntity:questions.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]}).replace(/</g,"\\u003c")}} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://globalmemory.io/#organization",name:"GlobalMemory",url:"https://globalmemory.io",logo:"https://globalmemory.io/brand/global-memory-logo.jpg"},{"@type":"WebSite","@id":"https://globalmemory.io/#website",name:"GlobalMemory",url:"https://globalmemory.io",publisher:{"@id":"https://globalmemory.io/#organization"}},{"@type":"SoftwareApplication",name:"GlobalMemory",applicationCategory:"ProductivityApplication",operatingSystem:"Web",url:"https://globalmemory.io",description:"Shared AI memory for approved preferences and project decisions, accessed through scoped MCP connections."},{"@type":"FAQPage",mainEntity:questions.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}]}).replace(/</g,"\\u003c")}} />
     <MarketingHeader />
     <main id="main-content">
       <section className="landing-hero marketing-width">
         <div className="hero-copy"><span className="release-label"><span /> Early access · In development</span>
           <h1>Your context.<br /><span>Every assistant.</span></h1>
+          <p className="hero-subtitle">Github for AI memories</p>
           <p className="hero-description">Shared AI memory for ChatGPT, Claude and compatible assistants. Give your preferences, projects and decisions a home that travels with you.</p>
-          <div className="marketing-actions"><Link className="marketing-button primary" href="/sign-up">Create your memory <span aria-hidden="true">↗</span></Link><a className="marketing-button secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
+          <div className="marketing-actions"><a className="marketing-button primary" href="/sign-up">Create your memory <span aria-hidden="true">↗</span></a><a className="marketing-button secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
           <p className="hero-note">One workspace. Separate connections. You stay in control.</p>
         </div>
         <MemoryDemo />
@@ -39,7 +40,7 @@ export default function HomePage() {
       </div></section>
       <section className="control-section"><div className="marketing-width control-grid"><div><p className="marketing-eyebrow">YOUR MEMORY. YOUR CALL.</p><h2>Shared context.<br />Considered access.</h2><p>You decide what belongs in memory, which project it belongs to, and which connections can use it.</p><Link className="marketing-button secondary" href="/integrations">Explore the connection guides <span aria-hidden="true">↗</span></Link></div><div className="control-details"><article><span aria-hidden="true">↳</span><h3>Review before remembering</h3><p>Assistant additions and edits enter your review queue. Confirm what is useful; leave the rest out.</p></article><article><span aria-hidden="true">◎</span><h3>Access with boundaries</h3><p>Start with read-only access. Restrict connections to a project and revoke them from your workspace.</p></article><article><span aria-hidden="true">↶</span><h3>Context with a history</h3><p>Versioned edits and revision snapshots preserve how a memory changed. Export your current memories when you need them.</p></article></div></div></section>
       <section className="marketing-width faq-section" id="questions"><div><p className="marketing-eyebrow">A FEW USEFUL DETAILS</p><h2>Good questions.</h2></div><div>{questions.map(([question, answer])=><details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
-      <section className="marketing-width closing-section"><p className="marketing-eyebrow">START WITH SOMETHING WORTH REMEMBERING</p><h2>A little less context switching.<br />A lot more continuity.</h2><Link className="marketing-button primary" href="/sign-up">Create your memory <span aria-hidden="true">↗</span></Link><p>Early access · Help shape what comes next.</p></section>
+      <section className="marketing-width closing-section"><p className="marketing-eyebrow">START WITH SOMETHING WORTH REMEMBERING</p><h2>A little less context switching.<br />A lot more continuity.</h2><a className="marketing-button primary" href="/sign-up">Create your memory <span aria-hidden="true">↗</span></a><p>Early access · Help shape what comes next.</p></section>
     </main><MarketingFooter />
   </div>;
 }

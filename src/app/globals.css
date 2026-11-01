@@ -4,9 +4,9 @@
   --border: #e4e7ec;
   --text: #202329;
   --muted: #626975;
-  --accent: #5056a9;
+  --accent: #0062cc;
   --danger: #b42335;
-  --soft: #eeeff8;
+  --soft: #e8f2ff;
   --radius: 14px;
   --shadow: 0 8px 32px #20232906;
 }
@@ -56,7 +56,7 @@ a {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #777dc8;
+  outline: 3px solid #087fff;
   outline-offset: 4px;
 }
 h1,
@@ -125,8 +125,8 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: 0;
-  border-color: #747ac0;
-  box-shadow: 0 0 0 3px #747ac018;
+  border-color: #087fff;
+  box-shadow: 0 0 0 3px #087fff18;
 }
 textarea {
   resize: vertical;
@@ -140,9 +140,9 @@ button,
   min-height: 44px;
   width: auto;
   padding: 10px 18px;
-  background: #25272e;
+  background: #0062cc;
   color: #fff;
-  border: 1px solid #25272e;
+  border: 1px solid #0062cc;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 550;
@@ -154,7 +154,7 @@ button,
 }
 button:hover,
 .button:hover {
-  background: #3b3e48;
+  background: #004fa8;
   text-decoration: none;
   box-shadow: 0 3px 9px #20232912;
 }
@@ -205,7 +205,7 @@ button.secondary:hover,
   text-decoration: none;
 }
 .brand-dot {
-  color: #858ac0;
+  color: #087fff;
 }
 .brand-mark {
   display: grid;
@@ -213,7 +213,7 @@ button.secondary:hover,
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: #25272e;
+  background: #0062cc;
   color: white;
 }
 .auth-shell {
@@ -224,7 +224,7 @@ button.secondary:hover,
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(ellipse at 50% 42%, #eeeef8 0, transparent 65%), #f8f9fb;
+    radial-gradient(ellipse at 50% 42%, #e5f1ff 0, transparent 65%), #f8f9fb;
 }
 .auth-brand {
   margin-bottom: 32px;
@@ -252,8 +252,8 @@ button.secondary:hover,
   margin: 0 auto 22px;
   border: 1px solid #e8e9f1;
   border-radius: 15px;
-  background: #f7f7fb;
-  color: #6e73ad;
+  background: #f4f8ff;
+  color: #0062cc;
   font-size: 34px;
   line-height: 1;
 }
@@ -454,8 +454,8 @@ button.secondary:hover,
   text-decoration: none;
 }
 .workspace-nav a[aria-current="page"] {
-  color: #3d427c;
-  background: #e5e7f2;
+  color: #0054ad;
+  background: #e1efff;
   font-weight: 600;
 }
 .nav-icon {
@@ -486,7 +486,7 @@ button.secondary:hover,
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #8e94ba;
+  background: #76a7dd;
   flex-shrink: 0;
 }
 .page-header {
@@ -950,3 +950,7 @@ code {
     animation: none !important;
   }
 }
+
+.brand-logo { display:block; flex-shrink:0; border-radius:11px; object-fit:cover; }
+.brand-copy { display:flex; flex-direction:column; line-height:1.25; }
+.brand-copy small { display:block; color:var(--muted); font-size:10px; font-weight:450; letter-spacing:0; margin-top:4px; }

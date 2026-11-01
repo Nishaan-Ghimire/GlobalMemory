@@ -10,7 +10,7 @@ Three phases: (1) visual foundation and sign-in/sign-up, (2) workspace shell and
 
 ## Brand
 
-Global Memory is calm, precise and quietly helpful. A small interlocking mark represents shared context. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
+Global Memory is calm, precise and quietly helpful. The official logo is the supplied blue connected-memory image, stored at public/brand/global-memory-logo.jpg. The subtitle is exactly “Github for AI memories”. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
 
 ## Product goals
 
@@ -30,7 +30,7 @@ Whitespace creates hierarchy. Use one strong action per form. Favor honest empty
 
 ## Visual language
 
-Light warm-neutral canvas (#f7f8fa), white surfaces, charcoal text (#202329), muted slate (#626975), fine gray borders (#e4e7ec). Dark primary buttons; restrained indigo accents for selection and focus. Native system sans serif avoids remote font dependencies. Titles 28–34px with tight tracking, body 14–15px, labels 13px. Spacing follows 4/8/12/16/24/32/48/64px. Controls are at least 44px high, 10px radius; panels 16–24px. Subtle shadows only on auth and raised surfaces. Line icons are inline SVG; no stock imagery. Motion is limited to short color/shadow transitions.
+Light warm-neutral canvas (#f7f8fa), white surfaces, charcoal text (#202329), muted slate (#626975), fine gray borders (#e4e7ec). Blue primary buttons (#0062cc for accessible white text); logo blue (#087fff) for brand details, with pale blue surfaces and blue focus states. Native system sans serif avoids remote font dependencies. Titles 28–34px with tight tracking, body 14–15px, labels 13px. Spacing follows 4/8/12/16/24/32/48/64px. Controls are at least 44px high, 10px radius; panels 16–24px. Subtle shadows only on auth and raised surfaces. Line icons are inline SVG; no stock imagery. Motion is limited to short color/shadow transitions.
 
 ## Components
 
@@ -58,13 +58,13 @@ Next.js 15 App Router, React 19, TypeScript and plain CSS. Use Supabase Auth and
 
 ## Open questions
 
-- [ ] Owner: product. Future brand identity and dark-mode preference; this version intentionally adopts a light theme based on the supplied references.
+- [x] Official blue logo and subtitle confirmed on 2026-11-02. Light theme retained.
 - [x] Supabase migration reconciled locally with this branch; both recovery stashes remain available.
 
 ## Public launch surface · 2026-10-24
 
 Public `/` now introduces the product instead of redirecting into authentication.
-The marketing surface uses a warm off-white canvas, forest-green text, sage accents,
+The marketing surface uses a cool off-white canvas, navy text, blue accents,
 large editorial headings and a small interactive memory example labeled as an
 illustration. Preferences, projects and decisions demonstrate continuity without
 pretending to show live conversations. The existing dashboard visual system stays
@@ -73,3 +73,7 @@ No fabricated customers, performance metrics or universal integration claims.
 Mobile stacks the hero and example; reduced motion, keyboard controls, semantic
 FAQ disclosures and a skip link are supported. Public pages bypass session refresh.
 Sandbox displays a persistent banner and requests search-engine exclusion.
+
+## Official brand · 2026-11-02
+
+Use the exact supplied logo in public navigation, authentication, workspace branding, favicon, Apple icon and social cards. Public pages and workspace controls share the blue palette. Marketing subtitle: “Github for AI memories”. Vercel Analytics and Clarity run in production on public pages; exclude private workspace and authentication data.
