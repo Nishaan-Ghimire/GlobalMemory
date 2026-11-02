@@ -24,10 +24,9 @@ invoke the existing Supabase assistant service directly.
   not offer server-initiated messages, resumability or a persistent SSE stream.
   Authenticated GET and DELETE return 405. OPTIONS validates the origin and
   provides CORS preflight; it does not require a bearer credential.
-- The six tools and their permission/project/proposal semantics are listed in
+- The six tools and their permission/project/direct-save semantics are listed in
   [mcp.md](mcp.md). Connection scope is derived from the credential, never tool
-  arguments. Read-only connections cannot write. Writes remain proposed until
-  reviewed in the dashboard. Tool RPCs revalidate scope inside the transaction,
+  arguments. Read-only connections cannot write. Writes save immediately and are available for retrieval. Tool RPCs revalidate scope inside the transaction,
   including revocation between discovery and invocation.
 
 This transport accepts existing static credentials and scoped OAuth access tokens.
@@ -109,8 +108,8 @@ node --env-file=.mcp.env scripts/mcp/verify-http.mjs
 ```
 
 This probe only initializes and lists tools, prints a fixed success/failure
-message, and never saves/edits data. Follow it with a proposed write using a
-disposable connection and the dashboard review workflow in a staging workspace.
+message, and never saves/edits data. Follow it with a direct save using a
+disposable connection in a staging workspace.
 
 ## Vercel deployment (operator action)
 
@@ -136,7 +135,7 @@ disposable connection and the dashboard review workflow in a staging workspace.
    never payloads. Configure a liveness check on `/api/health` and run the
    authenticated read-only probe after deploy.
 5. Create separate scoped staging connection credentials in the dashboard and
-   verify discovery, reads, proposed writes, review, read-only denial, project
+   verify discovery, reads, direct saves, read-only denial, project
    isolation and immediate revocation. A live deployed endpoint is an operator
    acceptance step; local tests do not prove hosted network/Auth configuration.
 

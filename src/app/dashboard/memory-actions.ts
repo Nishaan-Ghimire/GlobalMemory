@@ -28,7 +28,7 @@ function refresh(workspaceId: string) { revalidatePath(`/dashboard/w/${workspace
 export async function createMemoryAction(workspaceId: string, form: FormData): Promise<Result> {
   const user = await requireUser();
   try {
-    const memory = await createMemory({ userId: user.id, workspaceId, origin: "user", input: {
+    const memory = await createMemory({ userId: user.id, workspaceId, input: {
       ...fields(form), sourceClient: "dashboard", sourceReference: String(form.get("sourceReference") ?? "") || null,
     } });
     refresh(workspaceId);
@@ -43,7 +43,7 @@ export async function editMemoryAction(workspaceId: string, memoryId: string, ex
     return { ok: true };
   } catch (error) { return failure(error); }
 }
-export async function changeMemoryStatusAction(workspaceId: string, memoryId: string, expectedVersion: number, action: "confirm" | "archive" | "delete"): Promise<Result> {
+export async function changeMemoryStatusAction(workspaceId: string, memoryId: string, expectedVersion: number, action: "restore" | "archive" | "delete"): Promise<Result> {
   const user = await requireUser();
   const scope = { userId: user.id, workspaceId, memoryId, expectedVersion };
   try {

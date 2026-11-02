@@ -31,7 +31,7 @@ export function MemoryList({
             <div className="memory-meta">
               <span className="badge">{memory.type}</span>
               <span className="badge" data-status={memory.status}>
-                {memory.status}
+                {memory.status === "archived" ? "Archived" : "Saved"}
               </span>
               <span>v{memory.version}</span>
             </div>

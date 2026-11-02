@@ -51,22 +51,21 @@ try {
   assert.ok(JSON.stringify(read.body.result).includes('concise TypeScript'));
   const isolated = await mcp(other.secret,'tools/call',{name:'get_memory',arguments:{memoryId:memory.id}});
   assert.equal(isolated.body.result.isError,true);
-  stage = 'read-only write denial and proposed writes';
-  const input = {type:'fact',content:'Sandbox synthetic proposal for smoke verification.'};
+  stage = 'read-only write denial and direct saves';
+  const input = {type:'fact',content:'Sandbox synthetic memory for smoke verification.'};
   const denied = await mcp(reader.secret,'tools/call',{name:'save_memory',arguments:input});
   assert.equal(denied.body.result.isError,true);
   const saved = await mcp(writer.secret,'tools/call',{name:'save_memory',arguments:input});
   assert.notEqual(saved.body.result.isError,true);
-  const proposed = unwrap(await a.from('memory').select('id,status,version').eq('content',input.content).single());
-  assert.equal(proposed.status,'proposed');
-  stage = 'review and second connection retrieval';
-  unwrap(await a.rpc('memory_write',{p_workspace_id:workspace,p_memory_id:proposed.id,p_expected_version:proposed.version,p_operation:'update',p_input:{status:'confirmed'}}));
-  const shared = await mcp(reader.secret,'tools/call',{name:'search_memory',arguments:{query:'Sandbox synthetic proposal'}});
+  const stored = unwrap(await a.from('memory').select('id,status,version').eq('content',input.content).single());
+  assert.equal(stored.status,'confirmed');
+  stage = 'immediate second connection retrieval';
+  const shared = await mcp(reader.secret,'tools/call',{name:'search_memory',arguments:{query:'Sandbox synthetic memory'}});
   assert.ok(JSON.stringify(shared.body.result).includes(input.content));
   stage = 'immediate revocation';
   unwrap(await a.rpc('revoke_connection',{p_workspace_id:workspace,p_connection_id:writer.connection.id}));
   assert.equal((await mcp(writer.secret,'tools/list')).status,401);
-  console.log('PASS: sandbox Auth sessions, workspace isolation, six hosted MCP tools, shared retrieval, proposed writes, review, read-only denial and revocation.');
+  console.log('PASS: sandbox Auth sessions, workspace isolation, six hosted MCP tools, shared retrieval, direct saves, read-only denial and revocation.');
 } catch {
   console.error(`FAIL: ${stage}. No credentials or memory payloads logged.`); process.exitCode=1;
 } finally {

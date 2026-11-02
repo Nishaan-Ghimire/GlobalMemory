@@ -14,15 +14,15 @@ Global Memory is calm, precise and quietly helpful. The official logo is the sup
 
 ## Product goals
 
-Help people retain reusable context across assistants, organize projects, and confidently review suggestions. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. OAuth consent for hosted assistants is now in scope under issue #3; Supabase remains the user sign-in provider. The existing Supabase migration is integrated while preserving the redesigned interface.
+Help people retain reusable context across assistants, organize projects, and reuse saved memories. Make the next action clear in an empty workspace. Success: readable hierarchy, usable mobile layouts, keyboard access and working existing actions. OAuth consent for hosted assistants is now in scope under issue #3; Supabase remains the user sign-in provider. The existing Supabase migration is integrated while preserving the redesigned interface.
 
 ## Personas and jobs
 
-Assume individual builders and small teams capturing decisions and preferences, connecting assistants, reviewing proposals and retrieving project context. Desktop is the main editing context; mobile supports browsing and essential actions.
+Assume individual builders and small teams capturing decisions and preferences, connecting assistants, saving memories directly and retrieving project context. Desktop is the main editing context; mobile supports browsing and essential actions.
 
 ## Information architecture
 
-Sign-in and sign-up lead to the dashboard. Workspace selection and primary navigation live in a persistent sidebar. Projects, Memories, Review proposals, Search, Connections, Import / export and Getting started remain distinct routes. Project and memory details use clear back links. Each page has an eyebrow, title, short description, primary task and secondary information. OAuth authorization leads through existing sign-in to a focused consent screen, then returns to the registered assistant callback.
+Sign-in and sign-up lead to the dashboard. Workspace selection and primary navigation live in a persistent sidebar. Projects, Memories, Search, Connections, Import / export and Getting started remain distinct routes. Project and memory details use clear back links. Each page has an eyebrow, title, short description, primary task and secondary information. OAuth authorization leads through existing sign-in to a focused consent screen, then returns to the registered assistant callback.
 
 ## Design principles
 
@@ -34,7 +34,7 @@ Light warm-neutral canvas (#f7f8fa), white surfaces, charcoal text (#202329), mu
 
 ## Components
 
-Single token source: src/app/globals.css. Shared brand mark, page header, empty state and navigation components. Shared auth frame with descriptive heading, visible labels, email/password fields and primary submit. Reuse existing project, memory, connection, proposal and transfer actions. Cards contain meaningful groups rather than every text fragment. Show selected navigation with aria-current. Consent reuses the auth frame and form controls, shows the assistant name and callback host, offers workspace/project scope and defaults to read only. Approval and cancellation are explicit; permission is never silently broadened.
+Single token source: src/app/globals.css. Shared brand mark, page header, empty state and navigation components. Shared auth frame with descriptive heading, visible labels, email/password fields and primary submit. Reuse existing project, memory, connection and transfer actions. Cards contain meaningful groups rather than every text fragment. Show selected navigation with aria-current. Consent reuses the auth frame and form controls, shows the assistant name and callback host, offers workspace/project scope and defaults to read only. Approval and cancellation are explicit; permission is never silently broadened.
 
 ## Accessibility
 
@@ -50,7 +50,7 @@ Submit shows pending text and disables duplicate actions; errors retain input an
 
 ## Content voice
 
-Short, concrete and welcoming. Use “memory”, “project”, “workspace”, “proposal” consistently. Explain unfamiliar concepts near the relevant control. Avoid technical implementation details in auth copy and avoid unsupported security claims.
+Short, concrete and welcoming. Use “memory”, “project”, “workspace” consistently. Explain unfamiliar concepts near the relevant control. Avoid technical implementation details in auth copy and avoid unsupported security claims.
 
 ## Implementation constraints
 
@@ -77,3 +77,7 @@ Sandbox displays a persistent banner and requests search-engine exclusion.
 ## Official brand · 2026-11-02
 
 Use the exact supplied logo in public navigation, authentication, workspace branding, favicon, Apple icon and social cards. Public pages and workspace controls share the blue palette. Marketing subtitle: “Github for AI memories”. Vercel Analytics and Clarity run in production on public pages; exclude private workspace and authentication data.
+
+## Direct memory saves · 2026-11-02
+
+Memories and assistant edits save immediately with no review queue or confirmation step. Remove review navigation and proposal controls; old review URLs redirect to Memories. Existing pending entries become saved records with a new revision; historical snapshots are retained. Keep read-only and project restrictions, revocation, version conflicts, archive/restore and explicit permanent deletion confirmation. OAuth consent still authorizes connection access. Keep authentication email confirmation and import preview.

@@ -92,13 +92,13 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
   });
   it("searches only confirmed/general + selected project with bounded result diagnostics", async () => {
     const project = (await db.query<{ id: string }>("INSERT INTO public.project(workspace_id,name) VALUES ($1,'Mine') RETURNING id", [workspace])).rows[0]!;
-    await memory(); await memory({ projectId: project.id }); await memory({ status: "proposed" });
+    await memory(); await memory({ projectId: project.id }); await memory({ status: "archived" });
     const general = await rpc<{ totalMatches: number }>("search_memories", "$1::uuid,'pineapple'", [workspace]); expect(general.totalMatches).toBe(1);
     const scoped = await rpc<{ totalMatches: number; omittedCount: number; memories: unknown[] }>("search_memories", "$1::uuid,'pineapple',$2::uuid,NULL,NULL,1", [workspace, project.id]);
     expect(scoped.totalMatches).toBe(2); expect(scoped.omittedCount).toBe(1); expect(scoped.memories).toHaveLength(1);
     expect(await rpc("search_memories", "$1::uuid,'the'", [workspace])).toMatchObject({ status: "empty_query", reason: "no_searchable_terms" });
   });
-  it("enforces raw capability tokens, project restrictions, forced proposals, and revocation", async () => {
+  it("enforces raw capability tokens, project restrictions, direct saves, and revocation", async () => {
     const project = (await db.query<{ id: string }>("INSERT INTO public.project(workspace_id,name) VALUES ($1,'Mine') RETURNING id", [workspace])).rows[0]!;
     const general = await memory();
     const credential = await rpc<{ secret: string; connection: { id: string } }>("create_connection", "$1::uuid,'Assistant',$2::uuid,'read_write'", [workspace, project.id]);
@@ -106,7 +106,7 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     await expect(db.query("SELECT token_hash FROM public.connection")).rejects.toMatchObject({ code: "42501" });
     await actAs(null);
     const saved = await rpc<{ id: string; status: string; project_id: string; source_client: string }>("assistant_tool", "$1,'save_memory',$2::jsonb", [credential.secret, JSON.stringify({ type: "fact", content: "proposed" })]);
-    expect(saved.status).toBe("proposed"); expect(saved.project_id).toBe(project.id); expect(saved.source_client).toContain(credential.connection.id);
+    expect(saved.status).toBe("confirmed"); expect(saved.project_id).toBe(project.id); expect(saved.source_client).toContain(credential.connection.id);
     await expect(rpc("assistant_tool", "$1,'update_memory',$2::jsonb", [credential.secret, JSON.stringify({ memoryId: general.id, expectedVersion: 1, content: "attack" })])).rejects.toMatchObject({ code: "PT404" });
     await expect(rpc("assistant_tool", "$1,'save_memory',$2::jsonb", [credential.secret, JSON.stringify({ type: "fact", content: "attack", status: "confirmed" })])).rejects.toMatchObject({ code: "PT400" });
     await expect(rpc("assistant_tool", "$1,'get_memory',$2::jsonb", [createHash("sha256").update(credential.secret).digest("hex"), JSON.stringify({ memoryId: saved.id })])).rejects.toMatchObject({ code: "PT401" });
@@ -120,6 +120,20 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     await expect(rpc("assistant_tool", "$1,NULL,'{}'", [credential.secret])).rejects.toMatchObject({ code: "PT404" });
     await db.exec("RESET ROLE"); await db.query("DELETE FROM public.membership WHERE user_id=$1", [user]);
     await actAs(null); await expect(rpc("assistant_tool", "$1,'search_memory','{}'", [credential.secret])).rejects.toMatchObject({ code: "PT401" });
+  });
+  it("shares direct saves and edits immediately with another connection while preserving version conflicts", async () => {
+    const writer = await rpc<{ secret: string }>("create_connection", "$1::uuid,'Writer',NULL,'read_write'", [workspace]);
+    const reader = await rpc<{ secret: string }>("create_connection", "$1::uuid,'Reader'", [workspace]);
+    await actAs(null);
+    const call = <T>(secret: string, tool: string, input: object) => rpc<T>("assistant_tool", "$1,$2,$3::jsonb", [secret, tool, JSON.stringify(input)]);
+    const saved = await call<{ id: string; version: number; status: string }>(writer.secret, "save_memory", { type: "preference", content: "Pineapple concise explanations" });
+    expect(saved).toMatchObject({ status: "confirmed", version: 1 });
+    expect(await call(reader.secret, "search_memory", { query: "pineapple" })).toMatchObject({ totalMatches: 1 });
+    expect(await call(writer.secret, "update_memory", { memoryId: saved.id, expectedVersion: 1, content: "Pineapple practical examples" })).toMatchObject({ status: "confirmed", version: 2 });
+    expect(await call(reader.secret, "search_memory", { query: "practical" })).toMatchObject({ memories: [expect.objectContaining({ id: saved.id, version: 2, content: "Pineapple practical examples" })] });
+    await expect(call(writer.secret, "update_memory", { memoryId: saved.id, expectedVersion: 1, content: "Stale overwrite" })).rejects.toMatchObject({ code: "PT409" });
+    await call(writer.secret, "archive_memory", { memoryId: saved.id, expectedVersion: 2 });
+    expect(await call(reader.secret, "search_memory", { query: "pineapple" })).toMatchObject({ totalMatches: 0 });
   });
   type Tokens = { access_token:string; refresh_token:string; scope:string; error?:string };
   const resource = "https://global-memory.example/mcp";
@@ -142,9 +156,9 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
       await actAs(null);
       const tokens = await rpc<Tokens>("oauth_exchange", "'authorization_code',$1,$2,$3,'https://client.example/callback',$4", [code,registeredId,resource,verifier]);
       expect(tokens.scope).toBe(permission === "read" ? "memory:read" : "memory:read memory:write");
-      const write = () => rpc("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({type:"preference",content:"Registered client proposal"})]);
+      const write = () => rpc("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({type:"preference",content:"Registered client memory"})]);
       if (permission === "read") await expect(write()).rejects.toMatchObject({code:"PT403"});
-      else expect(await write()).toMatchObject({status:"proposed"});
+      else expect(await write()).toMatchObject({status:"confirmed"});
       const rotated = await rpc<Tokens>("oauth_exchange", "'refresh_token',$1,$2,$3",[tokens.refresh_token,registeredId,resource]);
       expect(await validate(rotated.access_token)).toBe(true);
     }
@@ -159,7 +173,7 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     expect(await validate(tokens.access_token)).toBe(true);
     await expect(validate(tokens.access_token,"https://other.example/mcp")).rejects.toMatchObject({code:"PT401"});
     const saved = await rpc<{id:string;status:string;project_id:string}>("oauth_assistant_tool", "$1,$2,'save_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({type:"fact",content:"OAuth proposal"})]);
-    expect(saved).toMatchObject({status:"proposed",project_id:project.id});
+    expect(saved).toMatchObject({status:"confirmed",project_id:project.id});
     expect(await rpc("oauth_assistant_tool", "$1,$2,'get_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({memoryId:general.id})])).toMatchObject({id:general.id});
     await expect(rpc("oauth_assistant_tool", "$1,$2,'update_memory',$3::jsonb", [tokens.access_token,resource,JSON.stringify({memoryId:general.id,expectedVersion:1,content:"escape"})])).rejects.toMatchObject({code:"PT404"});
     await expect(db.query("SELECT * FROM memory_hub_private.oauth_access")).rejects.toMatchObject({code:"42501"});

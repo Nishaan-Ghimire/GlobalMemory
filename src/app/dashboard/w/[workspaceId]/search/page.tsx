@@ -81,7 +81,7 @@ export default async function SearchPage({
           ) : (
             <EmptyState
               title="No matching memories"
-              description="Try a different phrase or choose another project. Only confirmed memories appear in search."
+              description="Try a different phrase or choose another project. Archived memories are excluded from search."
             />
           )}
           {context?.context && (
@@ -94,7 +94,7 @@ export default async function SearchPage({
       ) : (
         <EmptyState
           title="The right detail, right when you need it"
-          description="Find decisions, preferences, and facts across your confirmed memories."
+          description="Find decisions, preferences, and facts across your saved memories."
         />
       )}
     </>

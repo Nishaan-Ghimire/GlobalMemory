@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "globalmemory-sandbox",
   "version": "0.1.0",
-  "description": "Retrieve shared context and propose memories in the isolated GlobalMemory sandbox.",
+  "description": "Retrieve shared context and save memories in the isolated GlobalMemory sandbox.",
   "author": { "name": "GlobalMemory" },
   "homepage": "https://sandbox.globalmemory.io",
   "extensions": {
@@ -10,7 +10,7 @@
       "interface": {
         "displayName": "GlobalMemory Sandbox",
         "shortDescription": "Shared memory for your AI",
-        "longDescription": "Test shared preferences, facts and project decisions across assistants. Uses sandbox accounts and sample data only. New memories and edits require review in GlobalMemory.",
+        "longDescription": "Test shared preferences, facts and project decisions across assistants. Uses sandbox accounts and sample data only. New memories and edits save immediately with write access.",
         "developerName": "GlobalMemory",
         "category": "Productivity",
         "capabilities": [],

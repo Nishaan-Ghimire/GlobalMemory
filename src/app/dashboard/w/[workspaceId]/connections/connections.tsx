@@ -89,7 +89,7 @@ export function Connections({
           <p>
             Restricted connections can read workspace-wide memories and the
             selected project. They can write only to the selected project.
-            Assistant edits require confirmation again.
+            New memories and edits are saved immediately with write access.
           </p>
           <button disabled={busy}>
             {busy ? "Working…" : "Create credential"}

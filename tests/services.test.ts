@@ -32,7 +32,7 @@ describe("Supabase service adapters", () => {
     expect(document.memories[0]?.createdAt).toBe("2026-10-04T00:00:00.000Z");
   });
   it("uses transactional memory RPCs and validated defaults", async () => {
-    expect(await createMemory({ ...scope, origin: "user", input: { type: "fact", content: " content ", tags: ["a","a"] } })).toMatchObject({ id: "memory", sourceClient: "dashboard" });
+    expect(await createMemory({ ...scope, input: { type: "fact", content: " content ", tags: ["a","a"] } })).toMatchObject({ id: "memory", sourceClient: "dashboard" });
     expect(mocks.rpc).toHaveBeenCalledWith("memory_write", { p_workspace_id: "workspace", p_operation: "create", p_input: { type: "fact", content: "content", tags: ["a"], sourceClient: "assistant", status: "confirmed" } });
     await updateMemory({ ...scope, memoryId: "memory", input: { expectedVersion: 1, content: "change" } });
     expect(mocks.rpc).toHaveBeenLastCalledWith("memory_write", expect.objectContaining({ p_expected_version: 1,p_memory_id: "memory",p_operation:"update" }));

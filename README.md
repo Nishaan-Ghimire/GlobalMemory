@@ -63,14 +63,13 @@ applying the migration. Mock auth tests do not substitute for a live Auth check.
 - Memory mutations are SQL RPC transactions: expected-version checks and revision
   snapshots commit together. Projects are soft-archived.
 - Imports require expiring, single-use previews stored in a private schema. They
-  remap IDs/ownership, preserve statuses, detect duplicates, and never overwrite
+  remap IDs/ownership, preserve archived status, normalize legacy proposals to saved memories, detect duplicates, and never overwrite
   existing memories. Export includes current records, not full revision backups.
 - Six assistant tools use scoped connection credentials via `/api/assistant/:tool`
   and the [stdio MCP adapter](docs/mcp.md), plus the remote `/mcp` transport.
   Anonymous capability RPCs hash and verify the raw credential and check live
   membership/revocation. Tool execution enforces project/read-write restrictions
-  and forces assistant edits to proposed
-  status. Token hashes are not exposed through the Data API.
+  and saves assistant memories and edits immediately. Token hashes are not exposed through the Data API.
 - HTTP body limits are 128 KiB (1 MiB for transfer). Basic rate limits are bounded
   and process-local; multi-instance deployments need shared ingress limits.
   Supabase Auth's own rate limits protect direct Auth requests.

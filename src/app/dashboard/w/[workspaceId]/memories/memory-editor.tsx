@@ -52,7 +52,7 @@ export function MemoryEditor({ workspaceId, memory, projects, defaultProjectId, 
         <button disabled={pending || conflict} type="submit">{pending ? "Saving…" : memory ? "Save changes" : "Create memory"}</button>
       </form>
       {memory ? <div className="project-actions memory-controls">
-        {memory.status !== "confirmed" ? <button className="secondary" disabled={pending || conflict} onClick={() => run(() => changeMemoryStatusAction(workspaceId, memory.id, draftVersion, "confirm"))}>{memory.status === "archived" ? "Restore and confirm" : "Confirm"}</button> : null}
+        {memory.status === "archived" ? <button className="secondary" disabled={pending || conflict} onClick={() => run(() => changeMemoryStatusAction(workspaceId, memory.id, draftVersion, "restore"))}>Restore</button> : null}
         {memory.status !== "archived" ? <button className="secondary" disabled={pending || conflict} onClick={() => run(() => changeMemoryStatusAction(workspaceId, memory.id, draftVersion, "archive"))}>Archive</button> : null}
         <button className="secondary" disabled={pending || conflict} onClick={() => {
           if (window.confirm("Permanently delete this memory and all saved revisions? This cannot be undone.")) run(() => changeMemoryStatusAction(workspaceId, memory.id, draftVersion, "delete"), true);

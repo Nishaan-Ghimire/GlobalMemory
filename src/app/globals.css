@@ -637,11 +637,6 @@ button.secondary:hover,
   background: #edf5f0;
   border-color: #dae9df;
 }
-.badge[data-status="proposed"] {
-  color: #786133;
-  background: #faf5e8;
-  border-color: #ece3cb;
-}
 .memory-list {
   list-style: none;
   padding: 0;

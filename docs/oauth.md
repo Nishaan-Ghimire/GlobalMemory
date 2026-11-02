@@ -181,7 +181,7 @@ from that session-token surface.
 The initial MCP challenge now points to protected-resource metadata without
 forcing `memory:read`. Compatible clients discover both supported scopes. When
 an authorization request omits scope (or sends an empty scope), consent offers
-Read only and Read and propose changes, with Read only selected by default.
+Read only and Read and write, with Read only selected by default.
 Explicit `memory:read` requests cannot acquire write scope. Existing grants are
 unchanged: reconnect to select a new permission. Token refresh cannot expand one.
 

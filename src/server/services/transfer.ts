@@ -13,7 +13,8 @@ const recordSchema = z.object({
   id: z.string().max(200).optional(), projectId: z.string().max(200).nullable().optional(),
   type: z.enum(memoryTypes), content: z.string().trim().min(1).max(20000),
   tags: z.array(z.string().trim().min(1).max(80)).max(30).default([]).transform((tags) => [...new Set(tags)]),
-  status: z.enum(memoryStatuses).default("proposed"),
+  // Legacy exports remain importable; pending entries become saved memories.
+  status: z.enum(["proposed", ...memoryStatuses]).default("confirmed").transform((status) => status === "proposed" ? "confirmed" : status),
   sourceClient: z.string().max(160).optional(), sourceReference: z.string().max(2000).nullable().optional(),
   createdAt: z.string().datetime().optional(), updatedAt: z.string().datetime().optional(), version: z.number().int().positive().optional(),
 }).strict();

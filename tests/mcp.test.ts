@@ -47,7 +47,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "public-test-key");
   vi.clearAllMocks(); resetRateLimitsForTests();
   mocks.authenticate.mockResolvedValue(undefined);
-  mocks.execute.mockResolvedValue({ id: "memory", status: "proposed", version: 1 });
+  mocks.execute.mockResolvedValue({ id: "memory", status: "confirmed", version: 1 });
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
@@ -73,7 +73,7 @@ describe("hosted MCP protocol", () => {
       expect(mocks.execute).toHaveBeenCalledWith(access,"search_memory",{query:"oauth"},expect.any(AbortSignal),endpoint);
     } finally { await client.close(); }
   });
-  it("invokes reads and proposed writes with credential identity, never tool-supplied identity", async () => {
+  it("invokes reads and direct saves with credential identity, never tool-supplied identity", async () => {
     const client = await connect();
     try {
       const cases: [string, Record<string, unknown>][] = [
@@ -221,14 +221,14 @@ describe("MCP transport safeguards", () => {
 
 describe("existing local adapter compatibility", () => {
   it("shares discovery and still sends bearer JSON gateway requests with safe errors", async () => {
-    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ status: "proposed", id: "memory" }));
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ status: "confirmed", id: "memory" }));
     const server = createMcpServer({ url: "http://localhost:3000", token });
     const client = new Client({ name: "stdio-contract-test", version: "1" });
     const [left, right] = InMemoryTransport.createLinkedPair();
     await server.connect(left); await client.connect(right);
     try {
       expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(toolNames);
-      expect((await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "local proposal" } })).isError).not.toBe(true);
+      expect((await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "local memory" } })).isError).not.toBe(true);
       expect(fetch).toHaveBeenCalledWith(new URL("http://localhost:3000/api/assistant/save_memory"), expect.objectContaining({ headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, redirect: "error" }));
       fetch.mockResolvedValueOnce(new Response(null, { status: 403 }));
       expect((await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "forbidden" } })).isError).toBe(true);

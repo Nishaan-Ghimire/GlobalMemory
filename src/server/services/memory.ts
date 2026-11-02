@@ -6,9 +6,9 @@ import { getProject } from "./project";
 import { CreateMemoryInput, MemoryFilters, UpdateMemoryInput, createMemorySchema, memoryFilterSchema, updateMemorySchema, validateMemoryInput, versionSchema } from "./memory-input";
 type Scope = { userId: string; workspaceId: string };
 type Identity = Scope & { memoryId: string };
-export async function createMemory({ input, origin = "assistant", ...scope }: Scope & { input: CreateMemoryInput; origin?: "user" | "assistant" }) {
+export async function createMemory({ input, ...scope }: Scope & { input: CreateMemoryInput }) {
   await requireMembership(scope); const data = validateMemoryInput(createMemorySchema, input); const db = await getDb();
-  return dbResult<Memory>(await db.rpc("memory_write", { p_workspace_id: scope.workspaceId, p_operation: "create", p_input: { ...data, status: data.status ?? (origin === "user" ? "confirmed" : "proposed") } }));
+  return dbResult<Memory>(await db.rpc("memory_write", { p_workspace_id: scope.workspaceId, p_operation: "create", p_input: { ...data, status: data.status ?? "confirmed" } }));
 }
 export async function listMemories({ filters = {}, ...scope }: Scope & { filters?: MemoryFilters }) {
   await requireMembership(scope); const data = validateMemoryInput(memoryFilterSchema, filters); const db = await getDb();

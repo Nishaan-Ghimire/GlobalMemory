@@ -16,7 +16,7 @@ it("starts the actual stdio adapter and preserves discovery, gateway auth and sa
     if (req.url?.endsWith("get_memory")) {
       res.writeHead(409).end(JSON.stringify({ error: token + " private backend details" }));
     } else {
-      res.end(JSON.stringify({ id: "memory", status: "proposed", version: 1 }));
+      res.end(JSON.stringify({ id: "memory", status: "confirmed", version: 1 }));
     }
   });
   gateway.listen(0, "127.0.0.1");
@@ -35,8 +35,8 @@ it("starts the actual stdio adapter and preserves discovery, gateway auth and sa
   try {
     await client.connect(transport);
     expect((await client.listTools()).tools).toHaveLength(6);
-    expect(await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "process proposal" } })).toMatchObject({ structuredContent: { status: "proposed" } });
-    expect(seen[0]).toEqual({ path: "/api/assistant/save_memory", authorization: `Bearer ${token}`, body: { type: "fact", content: "process proposal" } });
+    expect(await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "process memory" } })).toMatchObject({ structuredContent: { status: "confirmed" } });
+    expect(seen[0]).toEqual({ path: "/api/assistant/save_memory", authorization: `Bearer ${token}`, body: { type: "fact", content: "process memory" } });
     const failure = await client.callTool({ name: "get_memory", arguments: { memoryId: "memory" } });
     expect(failure).toMatchObject({ isError: true, content: [{ type: "text", text: "VERSION_CONFLICT: Reload the memory before saving." }] });
     expect(JSON.stringify(failure)).not.toContain(token);

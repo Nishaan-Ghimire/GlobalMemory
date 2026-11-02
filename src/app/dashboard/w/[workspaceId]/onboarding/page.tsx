@@ -72,7 +72,7 @@ export default async function OnboardingPage({
         <section className="panel step">
           <h2>Try it out</h2>
           <p>
-            Search for a confirmed memory to see the context your assistant can
+            Search for a saved memory to see the context your assistant can
             retrieve.
           </p>
           <RetrievalCheck

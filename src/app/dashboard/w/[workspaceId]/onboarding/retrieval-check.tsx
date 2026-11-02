@@ -56,7 +56,7 @@ export function RetrievalCheck({
           <p role="status">
             {result.context.includedCount
               ? "Retrieval succeeded — onboarding complete for this session."
-              : "No confirmed matches yet. Check your query and selected project, or confirm a proposal."}
+              : "No matches yet. Check your query and selected project, or save a memory first."}
           </p>
           <pre className="context-preview memory-content">
             {result.context.context}

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 const links = [
   ["", "Projects", "M3 7h7l2 2h9v11H3V7Z M3 7V4h7l2 3"],
   ["memories", "Memories", "M5 3h14v18H5V3Z M9 7h6 M9 11h6 M9 15h4"],
-  ["review", "Review proposals", "M9 12l2 2 4-4 M5 3h14v18H5V3Z"],
   ["search", "Search", "M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"],
   [
     "connections",

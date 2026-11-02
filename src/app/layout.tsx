@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://globalmemory.io"),
   title: "GlobalMemory — Github for AI memories",
-  description: "Shared memory for AI assistants. Reuse approved preferences and project decisions across ChatGPT, Claude and compatible MCP clients.",
+  description: "Shared memory for AI assistants. Reuse saved preferences and project decisions across ChatGPT, Claude and compatible MCP clients.",
   openGraph: {type:"website",siteName:"GlobalMemory",locale:"en_US",images:[{url:"/opengraph-image",width:1200,height:630,alt:"GlobalMemory — Github for AI memories"}]},
   twitter: {card:"summary_large_image",images:["/opengraph-image"]},
 };

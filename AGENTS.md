@@ -12,3 +12,5 @@ configuration, non-code files, or insufficient graph results.
 - For a noteworthy feature, remind Nishan to tweet and include a useful suggested tweet in the delivery message. Do not post it without an explicit request.
 - Nishan prefers direct production deployment after relevant checks pass. Follow the current task's authorization and enforced platform gates; do not deploy unrelated unfinished changes.
 - Public-site analytics must exclude private memories and authentication screens. See `docs/brand-and-analytics.md`.
+
+- Memories and edits save directly. Do not reintroduce a proposal queue or memory review policy. Preserve connection permissions, project scope, and version-conflict checks.

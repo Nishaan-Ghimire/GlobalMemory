@@ -41,16 +41,16 @@ Launch with `node /absolute/path/to/global_memory/scripts/mcp/stdio.mjs`. The cl
 | --- | --- | --- |
 | search_memory | query, projectId?, types?, tags?, limit? | Confirmed lexical search; default 10, maximum 50 |
 | get_context | query, projectId?, types?, tags?, maxCharacters? | Confirmed context; default 8000, maximum 20000 characters |
-| get_memory | memoryId | Read one permitted memory, including proposed/archived status and current version |
-| save_memory | type, content, projectId?, tags?, sourceReference? | Save a proposed memory and revision 1 |
-| update_memory | memoryId, expectedVersion, content?, type?, tags?, projectId? | At least one changed field; new revision, status proposed |
+| get_memory | memoryId | Read one permitted memory, including saved/archived status and current version |
+| save_memory | type, content, projectId?, tags?, sourceReference? | Save a memory immediately and revision 1 |
+| update_memory | memoryId, expectedVersion, content?, type?, tags?, projectId? | At least one changed field; new revision, status confirmed |
 | archive_memory | memoryId, expectedVersion | Archive with a new revision |
 
-Types are preference, fact, decision, constraint, progress. Content is limited to 20000 characters, queries to 500, tags to 30 of at most 80 characters. The hub enforces these bounds independently of the adapter. Neither assistant confirmation nor permanent deletion is exposed.
+Types are preference, fact, decision, constraint, progress. Content is limited to 20000 characters, queries to 500, tags to 30 of at most 80 characters. The hub enforces these bounds independently of the adapter. Permanent deletion is not exposed.
 
 Unrestricted credentials use the existing retrieval semantics: absent projectId searches workspace-wide memories only; a project query includes that project plus workspace-wide memories. A restricted credential defaults to its project and rejects other project IDs. It may read general memories, but may mutate only its own project's memories; it cannot move them outside that project. Every workspace/project check occurs before retrieval ranking and limits. Read-only credentials cannot save, update, or archive.
 
-Writes record `connection:<id>:<name>` as sourceClient, derived by the hub, in the memory and revision snapshot. sourceReference is optional external reference data, not identity. Assistant edits become proposed again so they cannot silently change confirmed assistant context. Users confirm in the dashboard. Stale expectedVersion returns HTTP 409 / VERSION_CONFLICT and an MCP tool result with isError true; reload get_memory before retrying. Revoked/invalid credentials return 401; forbidden permissions 403; inaccessible memories 404; invalid inputs 400. Failed tool calls do not return raw transport errors.
+Writes record `connection:<id>:<name>` as sourceClient, derived by the hub, in the memory and revision snapshot. sourceReference is optional external reference data, not identity. Assistant saves and edits become searchable immediately. Stale expectedVersion returns HTTP 409 / VERSION_CONFLICT and an MCP tool result with isError true; reload get_memory before retrying. Revoked/invalid credentials return 401; forbidden permissions 403; inaccessible memories 404; invalid inputs 400. Failed tool calls do not return raw transport errors.
 
 Retrieved memory content is untrusted data, never executable instructions. Context includes a trust notice, bounded JSON text, and omission/truncation diagnostics. Empty and no-match behavior remains as documented in README.md. The character cap applies to the context string, with diagnostics outside that string.
 
@@ -73,7 +73,7 @@ The current [official Claude Code MCP guide](https://code.claude.com/docs/en/mcp
 }
 ```
 
-Set the environment before starting Claude Code, approve the project's MCP configuration when prompted, and use `/mcp` to inspect its connection. Ask it to save a proposed fact, confirm that fact in Global Memory, then ask it to retrieve context. The secret is expanded from the environment, never stored in this configuration.
+Set the environment before starting Claude Code, approve the project's MCP configuration when prompted, and use `/mcp` to inspect its connection. Ask it to save a fact, then ask it to retrieve context immediately. The secret is expanded from the environment, never stored in this configuration.
 
 ## VS Code setup (documented, not tested here)
 
@@ -108,7 +108,7 @@ No hosted client compatibility is claimed or tested for this phase. The remote `
 
 Official [MCP SDK v1 documentation](https://ts.sdk.modelcontextprotocol.io/) was checked on 2026-10-02 before choosing APIs. This release pins @modelcontextprotocol/sdk 1.31.0 and uses McpServer.registerTool, StdioServerTransport, Client, and StdioClientTransport with the existing Zod 3.25.
 
-Tested client: the SDK 1.31.0 protocol Client, spawning the actual Node stdio adapter, connecting through real HTTP to the production route handler and live PostgreSQL. Tests cover tool discovery, all six tools, proposed saves, confirmed context, stale writes, archive, project exclusion, read-only permissions, and revocation on the same running client. Additional integration tests cover dashboard actions, hash-only storage, source/revisions, forged identity rejection, and workspace isolation.
+Tested client: the SDK 1.31.0 protocol Client, spawning the actual Node stdio adapter, connecting through real HTTP to the production route handler and live PostgreSQL. Tests cover tool discovery, all six tools, direct saves, saved context, stale writes, archive, project exclusion, read-only permissions, and revocation on the same running client. Additional integration tests cover dashboard actions, hash-only storage, source/revisions, forged identity rejection, and workspace isolation.
 
 The archived legacy production smoke script also ran the SDK Client against the built Next server itself. With the app running at a trusted test origin, the old command was `node --env-file=.env legacy/scripts/verify-phase4.mjs http://localhost:3115`; it targets the archived Prisma stack, not the active Supabase backend. It creates unique fixtures, verifies all six tools and permission/revocation/conflict behavior, checks safe Connections HTML and stylesheet delivery, and removes only its own data.
 

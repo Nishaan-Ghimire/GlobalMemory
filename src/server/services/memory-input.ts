@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ValidationError } from "@/server/errors";
 
 export const memoryTypes = ["preference", "fact", "decision", "constraint", "progress"] as const;
-export const memoryStatuses = ["proposed", "confirmed", "archived"] as const;
+export const memoryStatuses = ["confirmed", "archived"] as const;
 const fields = {
   projectId: z.string().min(1).nullable().optional(),
   type: z.enum(memoryTypes),

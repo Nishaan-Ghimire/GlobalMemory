@@ -11,16 +11,16 @@ export function ConsentForm({ choices,nonce,allowWrite }: { choices:Choice[]; no
     <label>Workspace<select name="workspaceId" value={workspace} onChange={(event) => setWorkspace(event.target.value)} required>
       {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
     </select></label>
-    {!allowWrite && <p className="field-hint">This assistant explicitly requested read-only access. To propose memories, reconnect with scopes memory:read memory:write in the assistant’s OAuth settings.</p>}
+    {!allowWrite && <p className="field-hint">This assistant explicitly requested read-only access. To save memories, reconnect with scopes memory:read memory:write in the assistant’s OAuth settings.</p>}
     <label>Project<select name="projectId" key={workspace} defaultValue="">
       <option value="">All projects in this workspace</option>
       {selected?.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
     </select><span className="field-hint">A project restriction also allows reading workspace-wide memories.</span></label>
     <label>Permission<select name="permission" defaultValue="read">
       <option value="read">Read only</option>
-      {allowWrite ? <option value="read_write">Read and propose changes</option> : null}
+      {allowWrite ? <option value="read_write">Read and write</option> : null}
     </select></label>
-    <p className="field-hint">Read access includes memories and their current status. Proposed changes need your review before becoming confirmed context. You can revoke access in Connections.</p>
+    <p className="field-hint">Read access includes memories and their current status. Write access saves new memories and edits immediately. You can revoke access in Connections.</p>
     <button type="submit" name="decision" value="approve" disabled={!workspace} aria-disabled={pending}>{pending ? "Connecting…" : "Allow access"}</button>
     <button type="submit" name="decision" value="deny" className="secondary" aria-disabled={pending} formNoValidate>Cancel</button>
   </form>;

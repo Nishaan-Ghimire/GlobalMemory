@@ -27,9 +27,9 @@ describe("bearer service boundary for hosted MCP", () => {
     const resource = "https://global-memory.example/mcp";
     await authenticateAssistantConnection(access,undefined,resource);
     expect(mocks.rpc).toHaveBeenLastCalledWith("oauth_validate_token",{p_token:access,p_resource:resource});
-    mocks.abort.mockResolvedValue({data:{status:"proposed"},error:null});
-    await executeAssistantTool(access,"save_memory",{type:"fact",content:"OAuth proposal"},undefined,resource);
-    expect(mocks.rpc).toHaveBeenLastCalledWith("oauth_assistant_tool",{p_token:access,p_resource:resource,p_tool:"save_memory",p_input:{type:"fact",content:"OAuth proposal"}});
+    mocks.abort.mockResolvedValue({data:{status:"confirmed"},error:null});
+    await executeAssistantTool(access,"save_memory",{type:"fact",content:"OAuth memory"},undefined,resource);
+    expect(mocks.rpc).toHaveBeenLastCalledWith("oauth_assistant_tool",{p_token:access,p_resource:resource,p_tool:"save_memory",p_input:{type:"fact",content:"OAuth memory"}});
     mocks.rpc.mockClear();
     await expect(authenticateAssistantConnection(access)).rejects.toThrow(CredentialError);
     await expect(executeAssistantTool(access,"get_memory",{memoryId:"memory"})).rejects.toThrow(CredentialError);
@@ -53,9 +53,9 @@ describe("bearer service boundary for hosted MCP", () => {
   });
   it("preserves tool scope, decoding, domain failures and context budgets", async () => {
     const signal = new AbortController().signal;
-    mocks.abort.mockResolvedValueOnce({ data: { source_client: "connection:id:Client", status: "proposed" }, error: null });
-    expect(await executeAssistantTool(token, "save_memory", { type: "fact", content: " proposal " }, signal)).toEqual({ sourceClient: "connection:id:Client", status: "proposed" });
-    expect(mocks.rpc).toHaveBeenLastCalledWith("assistant_tool", { p_secret: token, p_tool: "save_memory", p_input: { type: "fact", content: "proposal" } });
+    mocks.abort.mockResolvedValueOnce({ data: { source_client: "connection:id:Client", status: "confirmed" }, error: null });
+    expect(await executeAssistantTool(token, "save_memory", { type: "fact", content: " memory " }, signal)).toEqual({ sourceClient: "connection:id:Client", status: "confirmed" });
+    expect(mocks.rpc).toHaveBeenLastCalledWith("assistant_tool", { p_secret: token, p_tool: "save_memory", p_input: { type: "fact", content: "memory" } });
     expect(mocks.abort).toHaveBeenCalledWith(signal);
     mocks.abort.mockResolvedValueOnce({ data: null, error: { code: "PT403" } });
     await expect(executeAssistantTool(token, "save_memory", { type: "fact", content: "denied" })).rejects.toThrow(ForbiddenError);

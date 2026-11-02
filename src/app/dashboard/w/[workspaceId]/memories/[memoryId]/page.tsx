@@ -33,7 +33,7 @@ export default async function MemoryPage({
           description={`Source: ${memory.sourceClient} · Version ${memory.version}`}
           action={
             <span className="badge" data-status={memory.status}>
-              {memory.status}
+              {memory.status === "archived" ? "Archived" : "Saved"}
             </span>
           }
         />
@@ -53,7 +53,7 @@ export default async function MemoryPage({
               <div className="memory-meta">
                 <strong>Version {version.version}</strong>
                 <span className="badge" data-status={version.status}>
-                  {version.status}
+                  {version.status === "proposed" ? "Previously queued" : version.status === "archived" ? "Archived" : "Saved"}
                 </span>
                 <time dateTime={version.createdAt}>
                   {new Date(version.createdAt).toLocaleString("en-US", {
