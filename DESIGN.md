@@ -81,3 +81,22 @@ Use the exact supplied logo in public navigation, authentication, workspace bran
 ## Direct memory saves · 2026-11-02
 
 Memories and assistant edits save immediately with no review queue or confirmation step. Remove review navigation and proposal controls; old review URLs redirect to Memories. Existing pending entries become saved records with a new revision; historical snapshots are retained. Keep read-only and project restrictions, revocation, version conflicts, archive/restore and explicit permanent deletion confirmation. OAuth consent still authorizes connection access. Keep authentication email confirmation and import preview.
+
+## Documentation, pricing and welcome tour · 2026-11-02
+
+Public `/docs` is the usage and MCP implementation guide, with an on-page index,
+six-tool reference, and troubleshooting grounded in the current connection model.
+Public `/pricing` shows Free at $0/month; Plus and Team show Coming soon without
+prices, checkout actions, or promised feature limits. Both reuse the public shell,
+blue palette, responsive cards, and full document links into authenticated pages.
+Public navigation, sitemap, middleware and analytics include these routes; private
+workspace and authentication screens remain excluded from analytics.
+
+New email signups store a pending welcome-tour preference in Supabase user
+metadata. The first workspace visit opens a four-step native modal covering
+projects, memories, connections, memory management and retrieval, including after email
+confirmation. Completing or skipping persists the preference across devices;
+existing users can opt in with Take a tour in the workspace header. The tour
+uses native focus containment, Escape dismissal, keyboard controls, and a
+Getting started checklist destination. Saving errors allow retry or a temporary
+close. No new UI library, database migration, or plan enforcement is introduced.

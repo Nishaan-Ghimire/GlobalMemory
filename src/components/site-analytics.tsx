@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 
 // Session replay belongs on public pages; workspace memories and auth stay private.
-const publicPaths = new Set(["/", "/integrations", "/integrations/chatgpt", "/integrations/claude", "/integrations/gemini", "/integrations/grok", "/shared-ai-memory"]);
+const publicPaths = new Set(["/", "/docs", "/pricing", "/integrations", "/integrations/chatgpt", "/integrations/claude", "/integrations/gemini", "/integrations/grok", "/shared-ai-memory"]);
 
 export function SiteAnalytics() {
   const pathname = usePathname();

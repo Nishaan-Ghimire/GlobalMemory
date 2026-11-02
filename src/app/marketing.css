@@ -25,3 +25,35 @@
 .hero-subtitle { color:var(--accent); font-size:21px; font-weight:650; letter-spacing:-.035em; margin:0 0 16px; }
 .marketing-brand .brand-copy small { font-size:11px; }
 .marketing-header .brand-logo { width:44px; height:44px; }
+
+/* Documentation and pricing share the public site's typography and blue palette. */
+.docs-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:64px; margin-top:48px; }
+.docs-nav { position:sticky; top:24px; align-self:start; display:flex; flex-direction:column; gap:4px; }
+.docs-nav a { display:flex; align-items:center; min-height:44px; font-size:14px; color:#42618a; }
+.docs-content { min-width:0; }
+.docs-content .integration-guide:first-child { margin-top:0; }
+.docs-content section { scroll-margin-top:24px; }
+.docs-tools { margin:24px 0; }
+.docs-tools>div { padding:18px 0; border-bottom:1px solid #d5dfeb; }
+.docs-tools dt { font-size:15px; font-weight:600; color:var(--accent); }
+.docs-tools dd { margin:8px 0 0; line-height:1.8; color:#42618a; }
+.pricing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin:48px 0 28px; }
+.pricing-card { padding:30px; border:1px solid #d5dfeb; border-radius:16px; background:white; }
+.pricing-free { border:2px solid var(--accent); padding:29px; box-shadow:0 12px 40px #0062cc0a; }
+.plan-status { display:inline-block; font-size:10px; letter-spacing:.09em; color:var(--accent); font-weight:650; margin-bottom:26px; }
+.plan-status.upcoming { color:#626975; }
+.marketing .pricing-card h2 { font-size:30px; margin-bottom:20px; }
+.pricing-card p { color:#42618a; line-height:1.7; font-size:14px; }
+.pricing-card .plan-price { font-size:48px; color:var(--ink); line-height:1.2; letter-spacing:-.05em; margin:0 0 20px; }
+.plan-price span { font-size:14px; letter-spacing:0; font-weight:400; }
+.pricing-card .plan-placeholder { font-size:28px; letter-spacing:-.04em; line-height:1.2; margin:0 0 36px; }
+.pricing-card .marketing-button { width:100%; margin:14px 0; }
+.pricing-card ul { list-style:none; padding:0; margin:20px 0 0; font-size:14px; line-height:1.6; }
+.pricing-card li { position:relative; padding:8px 0 8px 25px; }
+.pricing-card li::before { content:"✓"; position:absolute; left:0; color:var(--accent); }
+.pricing-card .plan-unavailable { border:1px solid #d5dfeb; background:#f7f8fa; color:#626975; text-align:center; padding:12px; border-radius:7px; margin:28px 0; }
+.pricing-card .plan-details { font-size:13px; }
+.pricing-note { color:#42618a; line-height:1.8; font-size:14px; padding-bottom:32px; }
+.pricing-note a { text-decoration:underline; }
+@media(max-width:1000px) { .marketing-header { flex-wrap:wrap; padding-block:20px; } .marketing-header nav { order:3; flex-basis:100%; flex-wrap:wrap; gap:24px; } .pricing-card { padding:22px; } .pricing-free { padding:21px; } }
+@media(max-width:760px) { .docs-layout,.pricing-grid { grid-template-columns:1fr; gap:24px; } .docs-nav { position:static; border-bottom:1px solid #d5dfeb; padding-bottom:20px; } .pricing-card { padding:28px; } .pricing-free { padding:27px; } }

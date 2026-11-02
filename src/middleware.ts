@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  const publicPage = ["/", "/integrations", "/shared-ai-memory", "/robots.txt", "/sitemap.xml", "/opengraph-image"].includes(request.nextUrl.pathname) || /^\/integrations\/(chatgpt|claude|gemini|grok)$/.test(request.nextUrl.pathname);
+  const publicPage = ["/", "/docs", "/pricing", "/integrations", "/shared-ai-memory", "/robots.txt", "/sitemap.xml", "/opengraph-image"].includes(request.nextUrl.pathname) || /^\/integrations\/(chatgpt|claude|gemini|grok)$/.test(request.nextUrl.pathname);
   // Marketing remains available without Auth configuration or a database round trip.
   const response = publicPage ? NextResponse.next() : await updateSession(request);
   if (process.env.APP_ENV !== "production" || !publicPage) {

@@ -949,3 +949,18 @@ code {
 .brand-logo { display:block; flex-shrink:0; border-radius:11px; object-fit:cover; }
 .brand-copy { display:flex; flex-direction:column; line-height:1.25; }
 .brand-copy small { display:block; color:var(--muted); font-size:10px; font-weight:450; letter-spacing:0; margin-top:4px; }
+
+.workspace-context .tour-trigger { margin-left:auto; font-size:12px; min-height:36px; padding:6px 12px; }
+.welcome-tour { width:min(560px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; margin:auto; padding:32px; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:20px; box-shadow:0 24px 100px #15274430; }
+.welcome-tour::backdrop { background:#142a4980; }
+.tour-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.tour-topline .eyebrow { font-size:10px; }
+.tour-topline button { font-size:12px; }
+.tour-progress { display:flex; gap:6px; margin:24px 0; }
+.tour-progress span { flex:1; height:4px; background:var(--border); border-radius:4px; }
+.tour-progress .active { background:var(--accent); }
+.welcome-tour h2 { font-size:28px; letter-spacing:-.04em; line-height:1.2; margin:12px 0 18px; }
+.welcome-tour>p { font-size:15px; line-height:1.8; }
+.tour-example { background:var(--soft); border:1px solid var(--border); border-radius:12px; padding:18px; margin:24px 0; line-height:1.7; font-size:14px; }
+.tour-actions { display:flex; justify-content:space-between; gap:12px; margin-top:28px; }
+@media(max-width:480px) { .welcome-tour { padding:22px; } .tour-topline { flex-wrap:wrap; } }

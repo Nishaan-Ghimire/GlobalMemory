@@ -10,6 +10,6 @@ Vercel Analytics uses `@vercel/analytics/next`. Web Analytics is enabled in the 
 
 Clarity uses `@microsoft/clarity` and `Clarity.init(projectId)` following https://www.npmjs.com/package/@microsoft/clarity. Set `NEXT_PUBLIC_CLARITY_PROJECT_ID` in the production Vercel environment before building. The ID is public, not a secret. Without it, Clarity stays disabled.
 
-Both integrations run only with `APP_ENV=production`. Session replay runs only on the public landing and integration pages. Links to authentication/workspace pages use full document navigation to end replay before entering private screens. No custom user identifiers or memory content are sent. Keep this boundary when adding public routes. Clarity manages regional consent requirements according to the project's dashboard settings; this integration does not grant consent on the visitor's behalf.
+Both integrations run only with `APP_ENV=production`. Session replay runs only on the public landing, documentation, pricing and integration pages. Links to authentication/workspace pages use full document navigation to end replay before entering private screens. No custom user identifiers or memory content are sent. Keep this boundary when adding public routes. Clarity manages regional consent requirements according to the project's dashboard settings; this integration does not grant consent on the visitor's behalf.
 
 Verify public script/network requests and absence on sign-in before release. Clarity dashboards may take time to show visits.

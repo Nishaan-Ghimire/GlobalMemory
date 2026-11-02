@@ -1,3 +1,4 @@
+import { WelcomeTour } from "@/components/welcome-tour";
 import { loadWorkspace } from "./workspace";
 export default async function WorkspaceLayout({
   children,
@@ -12,6 +13,7 @@ export default async function WorkspaceLayout({
       <div className="workspace-context">
         <span className="context-dot" aria-hidden="true" />
         {workspace.name}
+        <WelcomeTour key={workspace.id} workspaceId={workspace.id} />
       </div>
       {children}
     </>

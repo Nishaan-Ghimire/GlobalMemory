@@ -27,7 +27,7 @@ export function SignUpForm({ next = "/dashboard" }: { next?: string }) {
         email,
         password,
         options: {
-          data: { name },
+          data: { name, onboarding_tour: "pending" },
           emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         },
       });
