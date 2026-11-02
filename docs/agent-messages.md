@@ -47,3 +47,23 @@ the additive schema can remain. Do not drop stored messages during rollback.
 Run PostgreSQL scope/ownership/OAuth/revocation tests, SDK tool discovery tests,
 service validation, typecheck, lint, build and browser UI checks. Database tests
 use isolated PGlite and must not mutate hosted user data.
+
+## Release verification · 2026-11-02
+
+Hosted Supabase assigned version `20261102160437`; the checked-in filename
+matches that history entry. The SQL body is identical to the reviewed migration.
+The previous dispatcher definition is saved in the ignored backups directory.
+The account metadata and acknowledgement RPCs intentionally use SECURITY DEFINER
+to access private grant state and controlled mutations. They deny anonymous
+execution and derive identity from auth.uid(); the private dispatch helper is
+not callable by authenticated or anonymous roles. The Supabase advisor flags
+these intentionally exposed authenticated RPCs under its generic
+[SECURITY DEFINER advisory](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+Ownership, RLS and execute grants were verified explicitly after migration.
+
+Validation: 112 tests passed, including an actual two-client SDK handoff/reply
+against the PostgreSQL credential dispatcher. Browser checks use real Next
+server actions against a local mock Supabase backend for count changes,
+disconnection, acknowledgement and save-error retry, on desktop and mobile.
+Typecheck, lint and production build passed. No hosted user account or message
+fixtures were created for these checks.
