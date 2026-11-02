@@ -24,3 +24,7 @@ enable_confirmations = true
 
 [db.pooler]
 enabled = false
+
+[auth.email.template.confirmation]
+subject = "Verify your email for GlobalMemory"
+content_path = "./supabase/templates/confirmation.html"

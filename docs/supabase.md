@@ -51,16 +51,37 @@ Both confirmation modes are implemented:
 
 1. Default PKCE email flow returns a code to `/auth/callback` and exchanges it for
    a cookie-backed session. It needs the browser's original PKCE verifier.
-2. For confirmation across browsers/devices, set **Authentication → Email
-   Templates → Confirm signup** to use:
-
-   ```html
-   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm your email</a>
-   ```
-
+2. For confirmation across browsers/devices, use the branded template at
+   [`supabase/templates/confirmation.html`](../supabase/templates/confirmation.html).
+   Both its button and fallback URL point to
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
    `/auth/confirm` validates the token hash with `verifyOtp` and starts a session.
-   For a dev/preview origin different from Site URL, use the default PKCE flow or
-   adjust your development project's Site URL accordingly.
+   The template uses the official logo from the configured Site URL, the blue
+   brand palette, a hidden inbox preview, and an email-compatible table layout.
+
+### Publish the branded verification email
+
+Website deployments do **not** update hosted Supabase email templates.
+
+1. Select the production **SharedMemory** project (`lnkrkkrmnoghpligrzkh`).
+2. Open **Authentication → Emails → Templates → Confirm signup**.
+3. Set the subject to **Verify your email for GlobalMemory** and paste the full
+   contents of `supabase/templates/confirmation.html` into the HTML body. Save.
+4. Confirm the production Site URL is `https://globalmemory.io`; the verification
+   link and logo use that value. Keep the required Auth redirect allowlist.
+5. Under **SMTP Settings**, use **GlobalMemory** as the sender display name with
+   the project's existing verified sender address and configured provider.
+   A display name alone does not verify a sending domain. Do not invent a From
+   mailbox or replace the provider's credentials.
+6. Send a preview to an explicitly chosen test recipient and check the received
+   sender, subject, button, fallback URL and mobile layout. Verify a fresh signup
+   through the emailed link. Local screenshots do not prove inbox delivery.
+
+The local Supabase configuration references the same template and subject via
+`auth.email.template.confirmation`. Avoid pushing the entire local Auth config
+to production just to update a template: its localhost URL and other defaults
+must not overwrite hosted settings. For a dev/preview origin, configure that
+project's Site URL appropriately or retain the default PKCE confirmation flow.
 
 Keep email confirmation enabled for production. Configure production SMTP and
 provider abuse/rate-limit settings before launch. Signup displays an inbox

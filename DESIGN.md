@@ -100,3 +100,15 @@ existing users can opt in with Take a tour in the workspace header. The tour
 uses native focus containment, Escape dismissal, keyboard controls, and a
 Getting started checklist destination. Saving errors allow retry or a temporary
 close. No new UI library, database migration, or plan enforcement is introduced.
+
+## Verification email · 2026-11-02
+
+The signup confirmation email uses the supplied logo, exact subtitle, blue
+primary button, white reading panel and quiet footer. Email markup uses inline
+styles and presentation tables for broad client compatibility, a bounded
+560px width, useful image alt text and wrapping fallback links. The verification
+button and visible fallback URL must use the same token-hash confirmation route.
+Keep tokens out of previews, screenshots, logs and analytics; preview with fake
+values. Hosted Supabase templates and sender settings are a separate deployment
+from the website. Sender display name is GlobalMemory; retain an existing
+verified mailbox/provider and never invent a From address.
