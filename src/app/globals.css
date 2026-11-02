@@ -964,3 +964,20 @@ code {
 .tour-example { background:var(--soft); border:1px solid var(--border); border-radius:12px; padding:18px; margin:24px 0; line-height:1.7; font-size:14px; }
 .tour-actions { display:flex; justify-content:space-between; gap:12px; margin-top:28px; }
 @media(max-width:480px) { .welcome-tour { padding:22px; } .tour-topline { flex-wrap:wrap; } }
+
+/* Connected clients and agent inbox reuse the workspace surfaces and tokens. */
+.connected-summary { display:flex; align-items:center; gap:40px; }
+.connected-summary>p { max-width:580px; margin:0; }
+.client-count { font-size:44px; line-height:1; letter-spacing:-.06em; margin:12px 0 0; color:var(--accent); }
+.client-list { display:grid; gap:0; }
+.client-row { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:24px 0; border-top:1px solid var(--border); }
+.client-row h3 { margin:0 0 8px; }
+.client-row p { margin:0 0 8px; }
+.client-row>button { flex-shrink:0; }
+.inbox-toolbar { display:flex; justify-content:space-between; align-items:center; gap:24px; margin:28px 0 16px; }
+.inbox-toolbar label { margin:0; min-width:220px; }
+.agent-message-list { display:grid; gap:20px; }
+.agent-message-list .panel { margin:0; }
+.message-meta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:13px; margin-bottom:20px; }
+.message-body { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8; }
+@media(max-width:720px) { .connected-summary,.client-row,.inbox-toolbar { flex-direction:column; align-items:stretch; gap:20px; } .inbox-toolbar label { min-width:0; } }

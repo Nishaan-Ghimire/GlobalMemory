@@ -9,3 +9,6 @@ export type Project = { id: string; workspaceId: string; name: string; descripti
 export type Memory = { id: string; workspaceId: string; projectId: string | null; type: MemoryType; content: string; tags: string[]; status: MemoryStatus; sourceClient: string; sourceReference: string | null; version: number; createdAt: string; updatedAt: string };
 export type MemoryVersion = Omit<Memory, "workspaceId" | "updatedAt" | "status"> & { memoryId: string; status: MemoryStatus | "proposed" };
 export type Connection = { id: string; name: string; userId: string; workspaceId: string; projectId: string | null; permission: "read" | "read_write"; createdAt: string; revokedAt: string | null };
+
+export type ConnectedClient = Connection & { workspaceName: string; projectName: string | null; status: "connected" | "disconnected" | "expired"; kind: "oauth" | "credential" };
+export type AgentMessage = { id: string; userId: string; workspaceId: string; projectId: string | null; senderConnectionId: string; recipientConnectionId: string; senderName: string; recipientName: string; subject: string; body: string; createdAt: string; readAt: string | null };

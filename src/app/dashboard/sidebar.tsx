@@ -37,6 +37,7 @@ export async function Sidebar({ user }: SidebarProps) {
           </span>
           <span>{user.email}</span>
         </div>
+        <Link href="/dashboard/settings">Settings</Link>
         <a href="/docs">Documentation</a>
         <SignOutButton />
       </div>

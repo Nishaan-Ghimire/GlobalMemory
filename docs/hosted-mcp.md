@@ -2,7 +2,7 @@
 
 Global Memory provides stateless Streamable HTTP at `/mcp` alongside the existing
 local stdio adapter and `/api/assistant/[tool]` JSON gateway. Both MCP transports
-register the same six tool definitions from `scripts/mcp/tools.mjs`; hosted calls
+register the same ten tool definitions from `scripts/mcp/tools.mjs`; hosted calls
 invoke the existing Supabase assistant service directly.
 
 ## Contract
@@ -24,7 +24,7 @@ invoke the existing Supabase assistant service directly.
   not offer server-initiated messages, resumability or a persistent SSE stream.
   Authenticated GET and DELETE return 405. OPTIONS validates the origin and
   provides CORS preflight; it does not require a bearer credential.
-- The six tools and their permission/project/direct-save semantics are listed in
+- The memory and inbox tools and their permission/project semantics are listed in
   [mcp.md](mcp.md). Connection scope is derived from the credential, never tool
   arguments. Read-only connections cannot write. Writes save immediately and are available for retrieval. Tool RPCs revalidate scope inside the transaction,
   including revocation between discovery and invocation.

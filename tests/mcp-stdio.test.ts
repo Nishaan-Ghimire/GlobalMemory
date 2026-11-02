@@ -34,7 +34,7 @@ it("starts the actual stdio adapter and preserves discovery, gateway auth and sa
   const client = new Client({ name: "stdio-process-test", version: "1" });
   try {
     await client.connect(transport);
-    expect((await client.listTools()).tools).toHaveLength(6);
+    expect((await client.listTools()).tools).toHaveLength(10);
     expect(await client.callTool({ name: "save_memory", arguments: { type: "fact", content: "process memory" } })).toMatchObject({ structuredContent: { status: "confirmed" } });
     expect(seen[0]).toEqual({ path: "/api/assistant/save_memory", authorization: `Bearer ${token}`, body: { type: "fact", content: "process memory" } });
     const failure = await client.callTool({ name: "get_memory", arguments: { memoryId: "memory" } });

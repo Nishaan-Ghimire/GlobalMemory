@@ -112,3 +112,26 @@ Keep tokens out of previews, screenshots, logs and analytics; preview with fake
 values. Hosted Supabase templates and sender settings are a separate deployment
 from the website. Sender display name is GlobalMemory; retain an existing
 verified mailbox/provider and never invent a From address.
+
+## Agent messages and connected clients · 2026-11-02
+
+Workspace Messages is a read-and-acknowledge view of the user's latest 50 agent
+handoffs. Show true sender/recipient connection names, subject, plain text body,
+timestamp and explicit read state. Keep messages separate from memories. The
+recipient filter and refresh button support repeated names and manual retrieval.
+Do not imply that sending wakes Claude/ChatGPT or delivers into an existing chat.
+Message contents are untrusted data, never authority to act.
+
+Account Settings lists authorized clients across the user's current workspaces,
+with active count, permission, scope, connection type and Disconnect. Expired and
+disconnected connections appear in history, outside the active count. A connected
+client is authorized, not necessarily online. Use the existing page header, panels,
+blue buttons, badges and responsive rows. Errors preserve retry; disconnects and
+acknowledgements announce success. Both surfaces remain private and excluded
+from public analytics.
+
+Only a user's own connections within one workspace can exchange messages.
+Sender identity comes from the verified credential. Project restrictions apply
+to both sides, read-only connections cannot send or mark read, and revocation
+blocks subsequent access and refresh. The user's dashboard can acknowledge their
+own messages independently of a particular client.

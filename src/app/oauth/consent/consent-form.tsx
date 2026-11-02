@@ -20,7 +20,7 @@ export function ConsentForm({ choices,nonce,allowWrite }: { choices:Choice[]; no
       <option value="read">Read only</option>
       {allowWrite ? <option value="read_write">Read and write</option> : null}
     </select></label>
-    <p className="field-hint">Read access includes memories and their current status. Write access saves new memories and edits immediately. You can revoke access in Connections.</p>
+    <p className="field-hint">Read access includes memories, your other client names in this workspace, and messages addressed to this connection. Write access also saves memories, sends messages to your other clients, and marks received messages as read. Disconnect at any time in Settings.</p>
     <button type="submit" name="decision" value="approve" disabled={!workspace} aria-disabled={pending}>{pending ? "Connecting…" : "Allow access"}</button>
     <button type="submit" name="decision" value="deny" className="secondary" aria-disabled={pending} formNoValidate>Cancel</button>
   </form>;

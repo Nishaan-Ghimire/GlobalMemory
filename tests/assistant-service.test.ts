@@ -64,3 +64,17 @@ describe("bearer service boundary for hosted MCP", () => {
     expect(mocks.rpc).toHaveBeenLastCalledWith("assistant_tool", { p_secret: token, p_tool: "search_memory", p_input: { query: "release", maxCharacters: 0, limit: 50 } });
   });
 });
+
+it("validates inbox tool inputs before RPCs and preserves credential-derived sender identity", async () => {
+  const recipientId = "11111111-1111-4111-8111-111111111111";
+  for (const input of [
+    { recipientId, subject: "Title", body: "Body", senderId: recipientId },
+    { recipientId: "not-a-uuid", subject: "Title", body: "Body" },
+    { recipientId, subject: "Title", body: "x".repeat(4001) },
+  ]) await expect(executeAssistantTool(token,"send_message",input)).rejects.toThrow();
+  await expect(executeAssistantTool(token,"read_messages",{limit:21})).rejects.toThrow();
+  expect(mocks.rpc).not.toHaveBeenCalled();
+  mocks.abort.mockResolvedValue({data:{delivery:"stored",message:{sender_connection_id:recipientId}},error:null});
+  expect(await executeAssistantTool(token,"send_message",{recipientId,subject:" Handoff ",body:" Continue here "})).toMatchObject({delivery:"stored",message:{senderConnectionId:recipientId}});
+  expect(mocks.rpc).toHaveBeenLastCalledWith("assistant_tool",{p_secret:token,p_tool:"send_message",p_input:{recipientId,subject:"Handoff",body:"Continue here"}});
+});

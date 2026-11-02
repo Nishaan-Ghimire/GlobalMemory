@@ -35,6 +35,13 @@ Start the client from this shell. For VS Code, fully exit existing instances fir
 
 Launch with `node /absolute/path/to/global_memory/scripts/mcp/stdio.mjs`. The client owns stdin/stdout, so launching this interactively will wait for protocol input. Use direct Node in client configurations to avoid package-manager banners on stdout. Node 22+ is recommended.
 
+## Agent inbox tools
+
+The shared server also exposes `list_agents`, `send_message`, `read_messages` and
+`mark_message_read`. See [agent messages](agent-messages.md) for ownership,
+project scope, pagination, read status and the Settings disconnect flow.
+Messages wait for the recipient to check; they do not push into a chat.
+
 ## Tools and authorization
 
 | Tool | Arguments | Behavior |

@@ -20,6 +20,8 @@ export async function revokeConnectionAction(workspaceId: string, connectionId: 
   try {
     await revokeConnection({ userId: user.id, workspaceId, connectionId });
     revalidatePath(`/dashboard/w/${workspaceId}/connections`);
+    revalidatePath("/dashboard/settings");
+    revalidatePath(`/dashboard/w/${workspaceId}/messages`);
     return { error: null };
   } catch { return { error: "Could not revoke this connection." }; }
 }

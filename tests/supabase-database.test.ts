@@ -268,3 +268,120 @@ describe("Supabase SQL authorization and transactions (real PostgreSQL engine)",
     expect((await db.query("SELECT * FROM public.memory")).rows).toHaveLength(1);
   });
 });
+
+
+describe("agent inbox authorization and connected-client management", () => {
+  type Credential = { secret: string; connection: { id: string } };
+  const create = (name: string, project: string | null = null, permission = "read_write") => rpc<Credential>("create_connection", "$1::uuid,$2,$3::uuid,$4", [workspace, name, project, permission]);
+  const tool = <T = Record<string, unknown>>(secret: string, name: string, input: unknown = {}) => rpc<T>("assistant_tool", "$1,$2,$3::jsonb", [secret, name, JSON.stringify(input)]);
+
+  it("stores a message with credential-derived provenance, leaves reads unchanged, and acknowledges only at the recipient", async () => {
+    const chatgpt = await create("ChatGPT"); const claude = await create("Claude"); const third = await create("Other agent");
+    await actAs(null);
+    const agents = await tool<{ self: { id: string }; agents: { id: string }[] }>(chatgpt.secret, "list_agents");
+    expect(agents.self.id).toBe(chatgpt.connection.id); expect(agents.agents.map(a => a.id)).toContain(claude.connection.id);
+    expect(JSON.stringify(agents)).not.toContain(chatgpt.secret);
+    const result = await tool<{message:{id:string;sender_connection_id:string;sender_name:string;recipient_connection_id:string;read_at:null};delivery:string}>(chatgpt.secret,"send_message",{recipientId:claude.connection.id,subject:"Pick up the API work",body:"The API design is ready for you."});
+    expect(result).toMatchObject({delivery:"stored",message:{sender_connection_id:chatgpt.connection.id,sender_name:"ChatGPT",recipient_connection_id:claude.connection.id,read_at:null}});
+    const inbox = await tool<{messages:unknown[];contentIsData:boolean}>(claude.secret,"read_messages");
+    expect(inbox.messages).toHaveLength(1); expect(inbox.contentIsData).toBe(true);
+    expect(await tool(chatgpt.secret,"read_messages")).toMatchObject({messages:[]});
+    expect(await tool(third.secret,"read_messages")).toMatchObject({messages:[]});
+    await expect(tool(chatgpt.secret,"mark_message_read",{messageId:result.message.id})).rejects.toMatchObject({code:"PT404"});
+    const read = await tool(claude.secret,"mark_message_read",{messageId:result.message.id});
+    expect(read).toMatchObject({messageId:result.message.id});
+    expect(await tool(claude.secret,"mark_message_read",{messageId:result.message.id})).toEqual(read);
+    expect(await tool(claude.secret,"read_messages")).toMatchObject({messages:[]});
+    expect((await tool<{messages:unknown[]}>(claude.secret,"read_messages",{unreadOnly:false})).messages).toHaveLength(1);
+    await actAs(user); expect((await db.query("SELECT * FROM public.memory")).rows).toHaveLength(0);
+  });
+
+  it("prevents forged senders, self sends, cross-owner and cross-workspace delivery even for workspace members", async () => {
+    const a=await create("A"), b=await create("B");
+    await actAs(other);
+    const foreign=await rpc<Credential>("create_connection","$1::uuid,'Foreign',NULL,'read_write'",[otherWorkspace]);
+    await db.exec("RESET ROLE"); await db.query("INSERT INTO public.membership(user_id,workspace_id) VALUES($1,$2)",[other,workspace]);
+    await actAs(other); const colleague=await create("Colleague");
+    await actAs(null);
+    for(const recipientId of [a.connection.id,foreign.connection.id,colleague.connection.id]) {
+      await expect(tool(a.secret,"send_message",{recipientId,subject:"Private",body:"Should not send"})).rejects.toMatchObject({code:"PT404"});
+    }
+    await expect(tool(a.secret,"send_message",{recipientId:b.connection.id,subject:"Forged",body:"No",senderName:"Claude"})).rejects.toMatchObject({code:"PT400"});
+    expect((await tool<{agents:{id:string}[]}>(a.secret,"list_agents")).agents.map(c=>c.id)).toEqual([b.connection.id]);
+    await expect(db.query("SELECT * FROM public.agent_message")).rejects.toMatchObject({code:"42501"});
+    await actAs(user); await tool(a.secret,"send_message",{recipientId:b.connection.id,subject:"Owned",body:"Only mine"});
+    expect((await db.query("SELECT * FROM public.agent_message")).rows).toHaveLength(1);
+    await actAs(other); expect((await db.query("SELECT * FROM public.agent_message")).rows).toHaveLength(0);
+    expect(await rpc("mark_agent_message_read","$1::uuid,$2::uuid",[workspace,randomUUID()])).toBe(false);
+  });
+
+  it("keeps restricted projects from reaching each other, derives message scope, and prevents scope overrides", async () => {
+    const projects=(await db.query<{id:string}>("INSERT INTO public.project(workspace_id,name) VALUES($1,'A'),($1,'B') RETURNING id",[workspace])).rows;
+    const a=await create("A",projects[0]!.id), b=await create("B",projects[1]!.id), all=await create("All");
+    await actAs(null);
+    expect((await tool<{agents:{id:string}[]}>(a.secret,"list_agents")).agents.map(c=>c.id)).toEqual([all.connection.id]);
+    await expect(tool(a.secret,"send_message",{recipientId:b.connection.id,subject:"Escape",body:"No"})).rejects.toMatchObject({code:"PT403"});
+    await expect(tool(a.secret,"send_message",{recipientId:all.connection.id,subject:"Escape",body:"No",projectId:projects[1]!.id})).rejects.toMatchObject({code:"PT403"});
+    const sent=await tool<{message:{project_id:string}}>(all.secret,"send_message",{recipientId:a.connection.id,subject:"Project A",body:"Scoped"});
+    expect(sent.message.project_id).toBe(projects[0]!.id);
+    expect((await tool<{messages:unknown[]}>(a.secret,"read_messages")).messages).toHaveLength(1);
+    expect(await tool(b.secret,"read_messages")).toMatchObject({messages:[]});
+  });
+
+  it("lets read-only recipients read without permitting sends or acknowledgements, and enforces bounded strict inputs", async () => {
+    const sender=await create("Writer"), reader=await create("Reader",null,"read");
+    await actAs(null);
+    const sent=await tool<{message:{id:string}}>(sender.secret,"send_message",{recipientId:reader.connection.id,subject:"Review",body:"Read this"});
+    expect((await tool<{messages:unknown[]}>(reader.secret,"read_messages")).messages).toHaveLength(1);
+    await expect(tool(reader.secret,"send_message",{recipientId:sender.connection.id,subject:"No",body:"No"})).rejects.toMatchObject({code:"PT403"});
+    await expect(tool(reader.secret,"mark_message_read",{messageId:sent.message.id})).rejects.toMatchObject({code:"PT403"});
+    for(const extra of [{subject:" "},{body:"x".repeat(4001)},{userId:other}]) {
+      await expect(tool(sender.secret,"send_message",{recipientId:reader.connection.id,subject:"Title",body:"Body",...extra})).rejects.toMatchObject({code:"PT400"});
+    }
+    await expect(tool(reader.secret,"read_messages",{limit:21})).rejects.toMatchObject({code:"PT400"});
+    await expect(tool(reader.secret,"read_messages",{recipientId:sender.connection.id})).rejects.toMatchObject({code:"PT400"});
+    const first=await tool<{messages:unknown[];hasMore:boolean}>(reader.secret,"read_messages",{limit:1});
+    expect(first.messages).toHaveLength(1);expect(first.hasMore).toBe(false);
+    await tool(sender.secret,"send_message",{recipientId:reader.connection.id,subject:"Second",body:"Second"});
+    const page=await tool<{messages:{id:string}[];hasMore:boolean;nextCursor:string}>(reader.secret,"read_messages",{limit:1});
+    expect(page).toMatchObject({hasMore:true});
+    const next=await tool<{messages:{id:string}[];hasMore:boolean}>(reader.secret,"read_messages",{limit:1,afterMessageId:page.nextCursor});
+    expect(next.hasMore).toBe(false); expect(next.messages[0]!.id).not.toBe(page.messages[0]!.id);
+    await expect(tool(sender.secret,"read_messages",{afterMessageId:sent.message.id})).rejects.toMatchObject({code:"PT404"});
+  });
+
+  it("counts only the owner's active authorizations and disconnects immediately without leaking credentials", async () => {
+    const a=await create("A"), b=await create("B");
+    await rpc("revoke_connection","$1::uuid,$2::uuid",[workspace,b.connection.id]);
+    const clients=await rpc<{id:string;status:string}[]>("list_connected_clients","");
+    expect(clients.filter(c=>c.status==="connected").map(c=>c.id)).toEqual([a.connection.id]);
+    expect(clients.find(c=>c.id===b.connection.id)?.status).toBe("disconnected");
+    expect(JSON.stringify(clients)).not.toContain("token_hash");expect(JSON.stringify(clients)).not.toContain(a.secret);
+    await actAs(other); expect(await rpc("list_connected_clients","")).toEqual([]);
+    expect(await rpc("revoke_connection","$1::uuid,$2::uuid",[otherWorkspace,a.connection.id])).toBe(false);
+    await actAs(null); await expect(tool(b.secret,"read_messages")).rejects.toMatchObject({code:"PT401"});
+    expect(await tool(a.secret,"list_agents")).toMatchObject({agents:[]});
+    await expect(tool(a.secret,"send_message",{recipientId:b.connection.id,subject:"Offline",body:"No"})).rejects.toMatchObject({code:"PT404"});
+    await expect(rpc("list_connected_clients","")).rejects.toMatchObject({code:"42501"});
+    await actAs(user); await db.exec("RESET ROLE");await db.query("DELETE FROM public.membership WHERE user_id=$1",[user]);
+    await actAs(null); await expect(tool(a.secret,"read_messages")).rejects.toMatchObject({code:"PT401"});
+  });
+
+  it("enforces OAuth audience, narrowed scopes, expiry, and disconnect for the inbox tools", async () => {
+    const receiver=await create("Receiver");
+    const resource="https://messages.example/mcp", verifier="v".repeat(43), challenge=createHash("sha256").update(verifier).digest("base64url");
+    const consent=await rpc<string>("oauth_authorize","$1::uuid,NULL,'read_write','agent-client','Agent','https://assistant.example/callback',$2,$3,$4",[workspace,resource,challenge,createHash("sha256").update(randomUUID()).digest("hex")]);
+    await actAs(null);
+    const tokens=await rpc<{access_token:string;refresh_token:string}>("oauth_exchange","'authorization_code',$1,'agent-client',$2,'https://assistant.example/callback',$3,NULL",[consent,resource,verifier]);
+    const oauth=(token:string,name:string,input:unknown={})=>rpc("oauth_assistant_tool","$1,$2,$3,$4::jsonb",[token,resource,name,JSON.stringify(input)]);
+    expect(await oauth(tokens.access_token,"send_message",{recipientId:receiver.connection.id,subject:"OAuth",body:"Handoff"})).toMatchObject({delivery:"stored"});
+    const narrowed=await rpc<{access_token:string}>("oauth_exchange","'refresh_token',$1,'agent-client',$2,NULL,NULL,ARRAY['memory:read']",[tokens.refresh_token,resource]);
+    await expect(oauth(narrowed.access_token,"send_message",{recipientId:receiver.connection.id,subject:"Denied",body:"No"})).rejects.toMatchObject({code:"PT403"});
+    expect(await oauth(narrowed.access_token,"read_messages")).toMatchObject({messages:[]});
+    await db.exec("RESET ROLE");await db.exec("UPDATE memory_hub_private.oauth_grant SET expires_at=now()-interval '1 second'");
+    await actAs(user);
+    const clients=await rpc<{name:string;status:string}[]>("list_connected_clients","");
+    expect(clients.find(c=>c.name==="OAuth: Agent")?.status).toBe("expired");
+    await actAs(null); await expect(oauth(narrowed.access_token,"read_messages")).rejects.toMatchObject({code:"PT401"});
+  });
+});

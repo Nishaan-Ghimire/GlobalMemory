@@ -3,7 +3,7 @@ import { getSupabaseConfig } from "@/utils/supabase/config";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getDb, dbResult } from "@/lib/db";
-import type { Connection } from "@/lib/types";
+import type { Connection, ConnectedClient } from "@/lib/types";
 import { NotFoundError } from "@/server/errors";
 import { requireMembership } from "./workspace";
 import { validateMemoryInput } from "./memory-input";
@@ -38,4 +38,10 @@ export async function authenticateAssistantConnection(secret: string, signal?: A
     .abortSignal(signal ?? AbortSignal.timeout(15000));
   if (result.error?.code === "PT401") throw new CredentialError();
   if (dbResult<boolean>(result) !== true) throw new CredentialError();
+}
+
+/** Account-scoped metadata only; no connection secrets or OAuth tokens. */
+export async function listConnectedClients() {
+  const db = await getDb();
+  return dbResult<ConnectedClient[]>(await db.rpc("list_connected_clients"));
 }

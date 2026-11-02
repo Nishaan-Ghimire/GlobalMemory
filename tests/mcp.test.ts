@@ -19,7 +19,7 @@ import { resetRateLimitsForTests } from "@/server/http/limits";
 const endpoint = "https://memory.example/mcp";
 const token = "mhc_" + "a".repeat(43);
 const otherToken = "mhc_" + "b".repeat(43);
-const toolNames = ["archive_memory", "get_context", "get_memory", "save_memory", "search_memory", "update_memory"];
+const toolNames = ["archive_memory", "get_context", "get_memory", "list_agents", "mark_message_read", "read_messages", "save_memory", "search_memory", "send_message", "update_memory"];
 const initialize = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } };
 function request(body: unknown, headers: Record<string, string> = {}, method = "POST") {
   return new Request(endpoint, {
@@ -52,7 +52,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("hosted MCP protocol", () => {
-  it("initializes without a session and discovers the same six tools via the real SDK client", async () => {
+  it("initializes without a session and discovers the same memory and messaging tools via the real SDK client", async () => {
     const response = await POST(request(initialize));
     expect(response.status).toBe(200);
     expect(response.headers.get("mcp-session-id")).toBeNull();
@@ -80,6 +80,9 @@ describe("hosted MCP protocol", () => {
         ["search_memory", { query: "release" }], ["get_context", { query: "release" }], ["get_memory", { memoryId: "memory" }],
         ["save_memory", { type: "fact", content: "Review releases" }], ["update_memory", { memoryId: "memory", expectedVersion: 1, content: "Reviewed" }],
         ["archive_memory", { memoryId: "memory", expectedVersion: 2 }],
+        ["list_agents", {}], ["read_messages", { unreadOnly: true, limit: 5 }],
+        ["send_message", { recipientId: "11111111-1111-4111-8111-111111111111", subject: "Handoff", body: "Continue here" }],
+        ["mark_message_read", { messageId: "22222222-2222-4222-8222-222222222222" }],
       ];
       for (const [name, args] of cases) {
         const result = await client.callTool({ name, arguments: args });

@@ -65,7 +65,7 @@ applying the migration. Mock auth tests do not substitute for a live Auth check.
 - Imports require expiring, single-use previews stored in a private schema. They
   remap IDs/ownership, preserve archived status, normalize legacy proposals to saved memories, detect duplicates, and never overwrite
   existing memories. Export includes current records, not full revision backups.
-- Six assistant tools use scoped connection credentials via `/api/assistant/:tool`
+- Ten assistant tools (six memory tools and four inbox tools) use scoped connection credentials via `/api/assistant/:tool`
   and the [stdio MCP adapter](docs/mcp.md), plus the remote `/mcp` transport.
   Anonymous capability RPCs hash and verify the raw credential and check live
   membership/revocation. Tool execution enforces project/read-write restrictions
@@ -87,7 +87,7 @@ Local databases and existing user changes have not been reset or deleted.
 
 ## Remote MCP transport
 
-The `/mcp` endpoint serves the existing six assistant tools over stateless Streamable HTTP with scoped connection credentials. See [hosted MCP and Vercel deployment](docs/hosted-mcp.md) for required configuration, the additive migration, health/readiness checks and protocol limits. OAuth and hosted ChatGPT/Claude client verification remain separate work.
+The `/mcp` endpoint serves the memory and agent-inbox tools over stateless Streamable HTTP with scoped connection credentials. See [hosted MCP and Vercel deployment](docs/hosted-mcp.md) for required configuration, the additive migration, health/readiness checks and protocol limits. OAuth and hosted ChatGPT/Claude client verification remain separate work.
 
 ## Launch and staged releases
 

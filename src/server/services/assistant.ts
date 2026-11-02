@@ -21,6 +21,10 @@ const schemas = {
   save_memory: z.object({ projectId, type, content, tags, sourceReference: z.string().max(2000).nullable().optional() }).strict(),
   update_memory: z.object({ ...identity, expectedVersion, projectId, type: type.optional(), content: content.optional(), tags }).strict(),
   archive_memory: z.object({ ...identity, expectedVersion }).strict(),
+  list_agents: z.object({}).strict(),
+  send_message: z.object({ recipientId: z.string().uuid(), subject: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(4000), projectId: z.string().uuid().optional() }).strict(),
+  read_messages: z.object({ afterMessageId: z.string().uuid().optional(), limit: z.number().int().min(1).max(20).optional(), unreadOnly: z.boolean().optional() }).strict(),
+  mark_message_read: z.object({ messageId: z.string().uuid() }).strict(),
 };
 export type AssistantTool = keyof typeof schemas;
 export const assistantTools = Object.keys(schemas);

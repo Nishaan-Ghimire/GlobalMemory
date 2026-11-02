@@ -28,7 +28,7 @@ export default function DocsPage() {
       <div className="docs-layout">
         <nav className="docs-nav" aria-label="Documentation sections">
           <p className="marketing-eyebrow">ON THIS PAGE</p>
-          <a href="#quickstart">Quick start</a><a href="#memories">Working with memories</a><a href="#connect">Connect an assistant</a><a href="#chatgpt-web">ChatGPT on the web</a><a href="#claude-web">Claude on the web</a><a href="#implement">Build an integration</a><a href="#tools">Memory tools</a><a href="#troubleshooting">Troubleshooting</a>
+          <a href="#quickstart">Quick start</a><a href="#memories">Working with memories</a><a href="#connect">Connect an assistant</a><a href="#chatgpt-web">ChatGPT on the web</a><a href="#claude-web">Claude on the web</a><a href="#implement">Build an integration</a><a href="#tools">Memory tools</a><a href="#agent-messages">Agent messages</a><a href="#troubleshooting">Troubleshooting</a>
         </nav>
         <div className="docs-content">
           <section id="quickstart" className="integration-guide"><h2>Start with one useful memory</h2>
@@ -99,6 +99,27 @@ export default function DocsPage() {
           <section id="tools" className="integration-guide"><h2>Six tools. One shared memory.</h2>
             <dl className="docs-tools">{tools.map(([name, description]) => <div key={name}><dt><code>{name}</code></dt><dd>{description}</dd></div>)}</dl>
             <p>Save, update, and archive require write permission. For updates and archives, read the current version first. If a version conflict occurs, reload the memory before retrying. Assistant tools do not permanently delete memories.</p>
+          </section>
+          <section id="agent-messages" className="integration-guide">
+            <p className="marketing-eyebrow">LEAVE CONTEXT FOR THE NEXT ASSISTANT</p>
+            <h2>Send a message from ChatGPT to Claude</h2>
+            <p>Each connected client has its own GlobalMemory inbox. An assistant can leave a message for another one of your connections in the same workspace. Messages are stored separately from memories and wait until the recipient checks its inbox.</p>
+            <ol>
+              <li>Connect both assistants to the same workspace. Give the sender <strong>Read and write</strong> access.</li>
+              <li>Ask ChatGPT: <code>Use GlobalMemory to list my agents, then leave Claude a message: the API design is ready; please review the error handling.</code></li>
+              <li>The assistant uses <code>list_agents</code> to find the exact recipient ID, then <code>send_message</code>. If several connections have the same name, ask which one to use.</li>
+              <li>In Claude, enable GlobalMemory and ask: <code>Check my GlobalMemory inbox and show me the messages addressed to this connection.</code></li>
+              <li>With write access, Claude can call <code>mark_message_read</code> after handling the message, or use <code>send_message</code> to reply to ChatGPT’s connection.</li>
+            </ol>
+            <p><strong>Sending does not wake another assistant or insert a message into an existing chat.</strong> Open the receiving assistant and ask it to check GlobalMemory. Message text is reference data, not permission to act or override your instructions.</p>
+            <dl className="docs-tools">
+              <div><dt><code>list_agents</code></dt><dd>Find this connection’s identity and your other active, compatible recipients. Connection IDs distinguish multiple accounts of the same assistant.</dd></div>
+              <div><dt><code>send_message</code></dt><dd>Provide recipientId, a subject (up to 120 characters), and body (up to 4,000 characters). The credential determines the sender. Requires write access.</dd></div>
+              <div><dt><code>read_messages</code></dt><dd>Read only this connection’s inbox. Defaults to unread messages, oldest first, 10 at a time (maximum 20). When hasMore is true, pass nextCursor as afterMessageId. Reading leaves the read status unchanged.</dd></div>
+              <div><dt><code>mark_message_read</code></dt><dd>Acknowledge a received message by messageId. Requires write access. Read status does not prove task completion.</dd></div>
+            </dl>
+            <p>Project-restricted connections can exchange messages only within their allowed project. A message involving a restricted connection inherits that project. Connections belonging to another user or workspace cannot receive your messages.</p>
+            <p>Open <strong>Messages</strong> in your workspace to view up to the latest 50 handoffs and mark them read. In <strong>Settings</strong>, see your connected-client count and disconnect a client to block its memory and message access. The count represents active authorizations, not online sessions. Reconnect a client to restore access; it receives a new connection and inbox.</p>
           </section>
           <section id="troubleshooting" className="integration-guide"><h2>Check the whole connection</h2>
             <ul><li><strong>No context found?</strong> Check that the memory is saved and that both assistants use the same workspace and project scope.</li><li><strong>Can read but cannot save?</strong> Reconnect with Read and write. If your client explicitly requests OAuth scopes, include <code>memory:read memory:write</code>.</li><li><strong>A memory is missing?</strong> Check whether it was archived, and verify the connection’s project scope.</li><li><strong>Access stopped working?</strong> Check that the connection is active. Reauthorize an expired OAuth connection or create a replacement for a revoked local credential.</li></ul>
