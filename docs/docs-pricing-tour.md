@@ -25,3 +25,14 @@ Validation on 2026-11-02:
 
 The release is based on production commit `55dd5d9`, excluding unfinished account
 settings and review-policy changes from another checkout.
+
+## Browser connection walkthroughs · 2026-11-02
+
+`/docs#chatgpt-web` and `/docs#claude-web` now explain the actual plugin and
+custom web connector menus, OAuth registration, GlobalMemory consent, and
+conversation activation. Both link to official instructions checked on this
+date and to an optional provided-client form with a stable anchor. A shared
+verification walkthrough covers cross-assistant retrieval and write access.
+The ChatGPT source is the official custom MCP guide; Claude uses its official
+remote MCP connector guide. These are documented workflows; this update does
+not claim a new live third-party account integration test.

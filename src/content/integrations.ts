@@ -4,7 +4,7 @@ export const integrations = [
     summary: "Connect ChatGPT to a GlobalMemory workspace and reuse saved preferences and project decisions across accounts and assistants.",
     requirements: "A ChatGPT account with custom remote MCP connections available. Workspace policies and account eligibility can affect access.",
     steps: ["Open ChatGPT Plugins, select the plus button and Add custom MCP server.", "Name the connection GlobalMemory and enter the MCP endpoint below. Select OAuth with automatic registration when available. For a provided public client, use global-memory-chatgpt and leave the client secret empty.", "Sign into GlobalMemory. Choose the same workspace used by your other assistants, optionally restrict to a project, and choose Read only or Read and write.", "Enable the connected plugin in a new chat using @ and ask it to find a known saved memory."],
-    source: "https://developers.openai.com/plugins/build/auth",
+    source: "https://developers.openai.com/api/docs/guides/custom-mcp-server",
   },
   {
     slug: "claude", name: "Claude", status: "Claude has retrieved memories originally saved by ChatGPT in sandbox.",

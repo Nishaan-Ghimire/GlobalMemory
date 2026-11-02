@@ -5,7 +5,7 @@ export function ClientRegistration({ name }: { name:string }) {
   const [clientId,setClientId] = useState("");
   const [error,setError] = useState("");
   const [pending,setPending] = useState(false);
-  return <details className="integration-guide"><summary>Create a provided OAuth client (optional)</summary>
+  return <details id="oauth-client" className="integration-guide"><summary>Create a provided OAuth client (optional)</summary>
     <p>Use this only if your assistant cannot register automatically and shows an exact OAuth redirect URI. This creates a public client ID, not a connection or permission grant.</p>
     <form className="auth-form" onSubmit={async (event) => {
       event.preventDefault(); if (pending) return;
