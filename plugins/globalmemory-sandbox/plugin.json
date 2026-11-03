@@ -15,7 +15,7 @@
         "category": "Productivity",
         "capabilities": [],
         "defaultPrompt": "Find my confirmed preferences in GlobalMemory.",
-        "logo": "./assets/icon.svg"
+        "logo": "./assets/icon.jpg"
       }
     }
   }

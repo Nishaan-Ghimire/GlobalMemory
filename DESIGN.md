@@ -10,7 +10,7 @@ Three phases: (1) visual foundation and sign-in/sign-up, (2) workspace shell and
 
 ## Brand
 
-Global Memory is calm, precise and quietly helpful. The official logo is the supplied blue connected-memory image, stored at public/brand/global-memory-logo.jpg. The subtitle is exactly “Github for AI memories”. Trust comes from legible scope, provenance and explicit actions. Avoid neon, heavy dark panels, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
+Global Memory is calm, precise and quietly helpful. The official logo is the supplied black stacked-card image, stored at public/brand/global-memory-logo.jpg. The subtitle is exactly “Github for AI memories”. Trust comes from legible scope, provenance and explicit actions. Use black and charcoal surfaces. Avoid neon, decorative dashboards, invented metrics, testimonials and unsupported sign-in providers.
 
 ## Product goals
 
@@ -30,7 +30,7 @@ Whitespace creates hierarchy. Use one strong action per form. Favor honest empty
 
 ## Visual language
 
-Light warm-neutral canvas (#f7f8fa), white surfaces, charcoal text (#202329), muted slate (#626975), fine gray borders (#e4e7ec). Blue primary buttons (#0062cc for accessible white text); logo blue (#087fff) for brand details, with pale blue surfaces and blue focus states. Native system sans serif avoids remote font dependencies. Titles 28–34px with tight tracking, body 14–15px, labels 13px. Spacing follows 4/8/12/16/24/32/48/64px. Controls are at least 44px high, 10px radius; panels 16–24px. Subtle shadows only on auth and raised surfaces. Line icons are inline SVG; no stock imagery. Motion is limited to short color/shadow transitions.
+Black canvas (#080808), charcoal panels (#151515), light text (#ededed), muted gray (#a0a0a0), fine borders (#303030). Primary buttons use a light fill and dark text; secondary controls use charcoal. Neutral focus rings, native dark form controls, and distinct dark red/green feedback states. Preserve the supplied logo artwork and its white background. Native system sans serif avoids remote font dependencies. Titles 28–34px with tight tracking, body 14–15px, labels 13px. Spacing follows 4/8/12/16/24/32/48/64px. Controls are at least 44px high, 10px radius; panels 16–24px. Subtle shadows only on auth and raised surfaces. Line icons are inline SVG; no stock imagery. Motion is limited to short color/shadow transitions.
 
 ## Components
 
@@ -58,13 +58,13 @@ Next.js 15 App Router, React 19, TypeScript and plain CSS. Use Supabase Auth and
 
 ## Open questions
 
-- [x] Official blue logo and subtitle confirmed on 2026-11-02. Light theme retained.
+- [x] Black stacked-card logo supplied on 2026-11-03; monochrome theme applies to public pages, authentication and workspace. Exact subtitle retained.
 - [x] Supabase migration reconciled locally with this branch; both recovery stashes remain available.
 
 ## Public launch surface · 2026-10-24
 
 Public `/` now introduces the product instead of redirecting into authentication.
-The marketing surface uses a cool off-white canvas, navy text, blue accents,
+The marketing surface uses a black canvas, light text, neutral accents,
 large editorial headings and a small interactive memory example labeled as an
 illustration. Preferences, projects and decisions demonstrate continuity without
 pretending to show live conversations. The existing dashboard visual system stays
@@ -76,7 +76,7 @@ Sandbox displays a persistent banner and requests search-engine exclusion.
 
 ## Official brand · 2026-11-02
 
-Use the exact supplied logo in public navigation, authentication, workspace branding, favicon, Apple icon and social cards. Public pages and workspace controls share the blue palette. Marketing subtitle: “Github for AI memories”. Vercel Analytics and Clarity run in production on public pages; exclude private workspace and authentication data.
+Use the exact supplied logo in public navigation, authentication, workspace branding, favicon, Apple icon and social cards. Public pages and workspace controls now share the black palette (2026-11-03). Marketing subtitle: “Github for AI memories”. Vercel Analytics and Clarity run in production on public pages; exclude private workspace and authentication data.
 
 ## Direct memory saves · 2026-11-02
 
@@ -88,7 +88,7 @@ Public `/docs` is the usage and MCP implementation guide, with an on-page index,
 six-tool reference, and troubleshooting grounded in the current connection model.
 Public `/pricing` shows Free at $0/month; Plus and Team show Coming soon without
 prices, checkout actions, or promised feature limits. Both reuse the public shell,
-blue palette, responsive cards, and full document links into authenticated pages.
+black palette, responsive cards, and full document links into authenticated pages.
 Public navigation, sitemap, middleware and analytics include these routes; private
 workspace and authentication screens remain excluded from analytics.
 
@@ -126,7 +126,7 @@ Account Settings lists authorized clients across the user's current workspaces,
 with active count, permission, scope, connection type and Disconnect. Expired and
 disconnected connections appear in history, outside the active count. A connected
 client is authorized, not necessarily online. Use the existing page header, panels,
-blue buttons, badges and responsive rows. Errors preserve retry; disconnects and
+light primary buttons, badges and responsive rows. Errors preserve retry; disconnects and
 acknowledgements announce success. Both surfaces remain private and excluded
 from public analytics.
 
@@ -139,4 +139,9 @@ own messages independently of a particular client.
 
 ## Landing page refresh · 2026-11-03
 
-The user requested a black landing page inspired by rerun.build. This supersedes blue-theme guidance for the landing page only. Preserve the supplied blue logo and exact subtitle `Github for AI memories`. Use #080808 canvas, #111/#222 panels, white text and primary actions, #999 secondary copy and fine gray borders. The workflow playground uses illustrative local data and selectable memory examples, workflow stages and assistant destinations. No user memories are read or written. Below 720px stack the memory card and assistant picker; respect reduced motion and retain keyboard focus. Keep landing styles scoped in src/app/landing.css. Retain full navigation to private screens for the public analytics boundary.
+The user requested a black landing page inspired by rerun.build. This supersedes earlier blue-theme guidance. The 2026-11-03 follow-up extends the black theme to the workspace and authentication. Preserve the supplied logo and exact subtitle `Github for AI memories`. Use #080808 canvas, #111/#222 panels, white text and primary actions, #999 secondary copy and fine gray borders. The workflow playground uses illustrative local data and selectable memory examples, workflow stages and assistant destinations. No user memories are read or written. Below 720px stack the memory card and assistant picker; respect reduced motion and retain keyboard focus. Keep landing styles scoped in src/app/landing.css. Retain full navigation to private screens for the public analytics boundary.
+
+
+## Workspace and logo refresh · 2026-11-03
+
+The user supplied a black stacked-card JPEG and requested replacement of every logo and a black workspace matching the landing page. Preserve the original JPEG bytes, including its white background. Replace the public brand image, versioned brand URL, favicon, Apple icon, social card and local plugin icon. All screens use the shared dark tokens in globals.css, including forms, sidebar navigation, settings, messages, welcome dialog, authentication and consent. Public guides and pricing share the monochrome palette. Do not change authentication, permissions, user data or analytics boundaries. Browser QA uses clearly labeled local sample data; never publish the temporary preview route. The installed ChatGPT plugin presentation and hosted Supabase email-template settings are separate external systems; packaged source changes alone do not update those settings.

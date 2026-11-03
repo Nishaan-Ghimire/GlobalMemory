@@ -1,6 +1,6 @@
 # Brand and analytics
 
-The official logo is `public/brand/global-memory-logo.jpg`, supplied by Nishan on 2026-11-02. Preserve this artwork. The subtitle is exactly **Github for AI memories**.
+The official logo is `public/brand/global-memory-logo.jpg`, replaced by Nishan’s black stacked-card artwork on 2026-11-03. Preserve this artwork, including its white background. Use a black theme throughout the site, sign-in and workspace. The versioned public URL `/brand/global-memory-logo-v2.jpg` avoids stale image optimization caches; the original URL remains available for verification emails. The subtitle is exactly **Github for AI memories**.
 
 For noteworthy features, include a suggested tweet in the delivery message. Nishan authorizes direct production deployment of verified changes for this branding and analytics release.
 

@@ -9,14 +9,14 @@ export const contentType = "image/png";
 export default async function Image() {
   const logo = await readFile(join(process.cwd(), "public/brand/global-memory-logo.jpg"));
   return new ImageResponse(
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", background: "#f3f8ff", color: "#142e50", padding: 64 }}>
+    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", background: "#080808", color: "#f2f2f2", padding: 64 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
         {/* ImageResponse renders embedded image bytes without a remote fetch. */}
         <img src={`data:image/jpeg;base64,${logo.toString("base64")}`} alt="" width={100} height={100} style={{ borderRadius: 22 }} />
         <span style={{ fontSize: 36 }}>GlobalMemory</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", fontSize: 78, letterSpacing: -4, lineHeight: 1.1 }}><span>Your context.</span><span style={{ color: "#0062cc" }}>Every assistant.</span></div>
-      <div style={{ fontSize: 31, color: "#0062cc" }}>Github for AI memories</div>
+      <div style={{ display: "flex", flexDirection: "column", fontSize: 78, letterSpacing: -4, lineHeight: 1.1 }}><span>New conversation.</span><span style={{ color: "#a0a0a0" }}>Same you.</span></div>
+      <div style={{ fontSize: 31, color: "#a0a0a0" }}>Github for AI memories</div>
     </div>, size,
   );
 }

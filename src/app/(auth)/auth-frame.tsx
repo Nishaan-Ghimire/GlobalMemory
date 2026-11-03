@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { Brand } from "@/components/ui";
 
 export function AuthFrame({
@@ -18,7 +19,7 @@ export function AuthFrame({
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-heading">
           <span className="auth-emblem" aria-hidden="true">
-            ✳
+            <BrandLogo size={48} />
           </span>
           <h1 id="auth-title">{title}</h1>
           <p>{description}</p>
