@@ -3,8 +3,11 @@ import { updateSession } from "@/utils/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
   const publicPage = ["/", "/docs", "/pricing", "/integrations", "/shared-ai-memory", "/robots.txt", "/sitemap.xml", "/opengraph-image"].includes(request.nextUrl.pathname) || /^\/integrations\/(chatgpt|claude|gemini|grok)$/.test(request.nextUrl.pathname);
-  // Marketing remains available without Auth configuration or a database round trip.
-  const response = publicPage ? NextResponse.next() : await updateSession(request);
+  // Only a potential Supabase session makes the homepage personalized. Ordinary
+  // visitors and other marketing routes need no Auth configuration or lookup.
+  const homeWithSession = request.nextUrl.pathname === "/" && request.cookies.getAll()
+    .some(({ name }) => /^sb-.+-auth-token(?:\.\d+)?$/.test(name));
+  const response = publicPage && !homeWithSession ? NextResponse.next() : await updateSession(request);
   if (process.env.APP_ENV !== "production" || !publicPage) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }

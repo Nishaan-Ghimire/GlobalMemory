@@ -141,3 +141,55 @@ describe("public marketing and environment isolation", () => {
     expect(mocks.claims).not.toHaveBeenCalled();
   });
 });
+
+describe("homepage routing by verified session", () => {
+  const home = (cookie = "sb-example-auth-token=session") => new NextRequest("https://globalmemory.io/?campaign=launch", { headers: { cookie } });
+
+  it("redirects authenticated visitors to the dashboard without carrying marketing query parameters", async () => {
+    mocks.claims.mockResolvedValue({ data: { claims: { sub: "user-a" } }, error: null });
+    const response = await middleware(home());
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("https://globalmemory.io/dashboard");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("keeps anonymous visitors on the landing page without checking Auth", async () => {
+    for (const cookie of ["", "analytics=visitor", "sb-example-auth-token-code-verifier=pkce"]) {
+      const response = await middleware(home(cookie));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    }
+    expect(mocks.claims).not.toHaveBeenCalled();
+  });
+
+  it("keeps invalid and expired sessions on the landing page", async () => {
+    mocks.claims.mockResolvedValueOnce({ data: null, error: new Error("expired") });
+    const response = await middleware(home());
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    mocks.claims.mockResolvedValueOnce({ data: { claims: { sub: "forged" } }, error: new Error("invalid") });
+    expect((await middleware(home())).status).toBe(200);
+  });
+
+  it("preserves refreshed and cleared cookies on redirects for chunked sessions", async () => {
+    mocks.claims.mockImplementationOnce(async () => {
+      adapter().setAll([{ name: "sb-example-auth-token.0", value: "refreshed", options: { path: "/", httpOnly: true, secure: true, sameSite: "lax" } }]);
+      adapter().setAll([{ name: "sb-example-auth-token.1", value: "", options: { path: "/", maxAge: 0 } }]);
+      return { data: { claims: { sub: "user-a" } }, error: null };
+    });
+    const response = await middleware(home("sb-example-auth-token.0=part-one; sb-example-auth-token.1=part-two"));
+    expect(response.status).toBe(307);
+    expect(response.cookies.get("sb-example-auth-token.0")).toMatchObject({ value: "refreshed", httpOnly: true, secure: true, sameSite: "lax" });
+    expect(response.cookies.get("sb-example-auth-token.1")).toMatchObject({ value: "", maxAge: 0 });
+    expect(response.headers.get("pragma")).toBe("no-cache");
+    expect(response.headers.get("expires")).toBe("0");
+  });
+
+  it("leaves other public pages available to signed-in visitors", async () => {
+    mocks.claims.mockResolvedValue({ data: { claims: { sub: "user-a" } }, error: null });
+    const response = await middleware(new NextRequest("https://globalmemory.io/integrations", { headers: { cookie: "sb-example-auth-token=session" } }));
+    expect(response.status).toBe(200);
+    expect(mocks.claims).not.toHaveBeenCalled();
+  });
+});

@@ -29,6 +29,24 @@ export async function updateSession(request: NextRequest) {
   // Constructing the client alone does NOT refresh tokens. Verify claims and
   // refresh expired sessions before returning the response with updated cookies.
   // Pages also verify the user, and Postgres RLS is the data authorization boundary.
-  await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  if (request.nextUrl.pathname === "/") {
+    // A personalized homepage response (including an invalid/expired session)
+    // must never be reused by a shared cache.
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("Expires", "0");
+    if (!error && data?.claims?.sub) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = "/dashboard";
+      destination.search = "";
+      const redirect = NextResponse.redirect(destination);
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      for (const header of ["Cache-Control", "Pragma", "Expires"]) {
+        redirect.headers.set(header, response.headers.get(header)!);
+      }
+      return redirect;
+    }
+  }
   return response;
 }
