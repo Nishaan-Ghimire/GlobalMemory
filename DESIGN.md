@@ -135,3 +135,8 @@ Sender identity comes from the verified credential. Project restrictions apply
 to both sides, read-only connections cannot send or mark read, and revocation
 blocks subsequent access and refresh. The user's dashboard can acknowledge their
 own messages independently of a particular client.
+
+
+## Landing page refresh · 2026-11-03
+
+The user requested a black landing page inspired by rerun.build. This supersedes blue-theme guidance for the landing page only. Preserve the supplied blue logo and exact subtitle `Github for AI memories`. Use #080808 canvas, #111/#222 panels, white text and primary actions, #999 secondary copy and fine gray borders. The workflow playground uses illustrative local data and selectable memory examples, workflow stages and assistant destinations. No user memories are read or written. Below 720px stack the memory card and assistant picker; respect reduced motion and retain keyboard focus. Keep landing styles scoped in src/app/landing.css. Retain full navigation to private screens for the public analytics boundary.
